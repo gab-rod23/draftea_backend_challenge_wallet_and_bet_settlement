@@ -15,8 +15,9 @@ El proveedor de resultados entrega al menos una vez, puede desordenar mensajes y
 - **Orquestador:** estado por mercado (`PAGO EN PROCESO` → `PAGADO`) y por apuesta (`PENDIENTE` → `PAGADA`). Varias instancias trabajan el mismo mercado: cada una toma apuestas con un **lock no bloqueante con vencimiento**, y las demás saltan a la siguiente.
 - **Pagos:** el orquestador los encola hacia la **app de pagos**, que es idempotente. La clave es **apuesta + versión del resultado + tipo (pago o reversa)**, y se guarda **en la misma transacción** que el movimiento de dinero. La cola entrega al menos una vez y la clave evita el doble pago.
 - **Perdedoras:** no se manda un comando por apuesta. Un comando por partición hace que la billetera cierre en tandas de 5,000 las apuestas abiertas que no ganaron y no están anuladas, con un solo movimiento por tanda (la suma de sus montos) de "apuestas en juego" a "resultado de la casa". Se procesan en paralelo con ganadoras y anuladas.
-- **Recuperación:** al arrancar y con un job **cada 1 minuto**, se retoman los mercados en `PAGO EN PROCESO`.
-- **Corrección:** revierte el pago anterior y aplica el nuevo resultado, cada movimiento con su clave. Se aplica sola hasta **24 h hábiles** después del primer resultado; después, alerta y revisión manual. Las decisiones oficiales posteriores al partido no cambian las apuestas.
+- **Disparo:** al guardar el resultado de un mercado, la entrada deja en la misma transacción un aviso `ResultadoRecibido`, que arranca al orquestador por Kafka al instante.
+- **Recuperación:** al arrancar y con un job **cada 1 minuto**, se retoman los mercados en `PAGO EN PROCESO` que no avanzan. Es la red de seguridad, no el disparador.
+- **Corrección:** flujo separado de la liquidación normal, con logs y alertas propios. Solo procesa las apuestas que cambian de resultado; la billetera mueve la diferencia y cambia el estado directamente al nuevo, sin volver a un estado abierto, y lo registra en una tabla de correcciones. Se aplica sola hasta **24 h hábiles** después del primer resultado; después, alerta y revisión manual. Las decisiones oficiales posteriores al partido no cambian las apuestas.
 - Cada partición liquida las apuestas de sus usuarios en paralelo (unas 125 mil por partición en el peor mercado).
 
 ## Qué sacrificamos

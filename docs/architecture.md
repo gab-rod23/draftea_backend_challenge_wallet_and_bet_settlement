@@ -121,9 +121,11 @@ sequenceDiagram
     alt duplicado o versión vieja
         L-->>RS: OK, se descarta
     else versión nueva
-        L->>C: guardar resultado vigente, mercado PAGO_EN_PROCESO
+        L->>C: transacción: guardar resultado vigente, mercado PAGO_EN_PROCESO,<br/>aviso ResultadoRecibido en bandeja de salida
         L-->>RS: OK
     end
+    C->>K: ResultadoRecibido (publicado desde la bandeja de salida)
+    K->>O: arranca la liquidación del mercado (menos de 1 s)
     par ganadoras y anuladas
         loop hasta que no queden pendientes
             O->>P: tomar un lote de ganadoras y anuladas<br/>(lock no bloqueante con vencimiento)
@@ -135,18 +137,20 @@ sequenceDiagram
         O->>K: un comando por partición: cerrar perdedoras del mercado
         K->>B: comando
         loop tandas de 5,000 hasta que no queden
-            B->>P: transacción: apuestas abiertas que no ganaron y no están anuladas → PERDIDA,<br/>SUM de sus montos, un movimiento "apuestas en juego" → "resultado de la casa",<br/>eventos en bandeja de salida
+            B->>P: una transacción, consultas sobre el conjunto (no apuesta por apuesta):<br/>5,000 abiertas que no ganaron y no están anuladas → PERDIDA,<br/>SUM de sus montos, un movimiento "apuestas en juego" → "resultado de la casa",<br/>5,000 eventos en bandeja de salida
         end
     end
     O->>C: mercado PAGADO
 ```
+
+**Qué la dispara:** el resultado de cada mercado, no el fin del partido (el mercado "primer gol" se paga en el minuto del gol). La entrada guarda el resultado y, en la misma transacción, un aviso `ResultadoRecibido` que llega al orquestador por Kafka en menos de un segundo. El job de cada minuto es solo la red de seguridad: retoma mercados en `PAGO_EN_PROCESO` que no avanzan.
 
 **Pregunta 3, 500 mil apuestas en un mercado:** cada partición tiene unas 125 mil. Las ganadoras y anuladas mueven dinero de cada usuario, así que van con un comando por apuesta: varias instancias del orquestador toman lotes en paralelo, saltando los bloqueados, y los comandos se reparten en Kafka por usuario, así que varias instancias de la billetera los aplican en paralelo. Las perdedoras, que suelen ser la mayoría, no cambian ningún saldo de usuario: se cierran con un comando por partición, en tandas de 5,000, cada tanda con un solo movimiento agregado entre cuentas de la casa. Repetir el comando no cuenta dos veces, porque cada tanda solo toma apuestas todavía abiertas. Los dos grupos se procesan al mismo tiempo. Hacen falta unas 8,300 apuestas por segundo para pagar el 95% en 60 s, unas 2,100 por partición. La cifra exacta de instancias sale de la prueba de carga ([operations.md](operations.md)).
 
 **Pregunta 4, resultados repetidos, desordenados o corregidos:**
 - **Repetido:** el id de mensaje ya visto se descarta en la entrada. Si igual llegara un comando repetido, la clave de idempotencia lo descarta en la billetera.
 - **Desordenado:** una versión más vieja que la vigente se descarta.
-- **Corrección:** la versión nueva vuelve a poner el mercado en `PAGO_EN_PROCESO`. Por cada apuesta afectada se envían dos comandos: reversa de la versión anterior y aplicación de la nueva. Una perdedora que pasa a ganadora solo recibe el pago, porque al perder no se le quitó nada; cada apuesta guarda la versión del resultado que la cerró. Se aplica sola hasta 24 h hábiles; después, revisión manual. Si el saldo queda negativo, aplica el ADR-003.
+- **Corrección:** una versión nueva para un mercado ya `PAGADO` no reactiva la liquidación normal: la toma un **flujo de corrección separado**, con logs, métricas y alertas propios. Calcula qué apuestas cambian de resultado (las que pierden en ambas versiones no se tocan) y envía un comando de corrección por cada una. La billetera, en una transacción, mueve la diferencia, cambia el estado directamente al nuevo y registra la corrección en su tabla. La regla "qué le corresponde a esta apuesta con este resultado" vive una sola vez en el dominio y la usan ambos flujos. Se aplica sola hasta 24 h hábiles; después, revisión manual. Si el saldo queda negativo, aplica el ADR-003.
 
 ## 5. Secuencia de falla: el orquestador se cae a mitad de un mercado
 
@@ -193,6 +197,7 @@ internal/
   billetera/               # movimientos, saldos, idempotencia, depósitos, retiros, comandos de pago
   resultados/              # entrada de resultados, duplicados y versiones
   liquidacion/             # orquestador, lotes, locks con vencimiento, job de recuperación
+  correcciones/            # flujo de corrección: apuestas que cambian de resultado y sus comandos
   cuotas/                  # ingreso de cuotas y copia en memoria
   eventos/                 # bandeja de salida → Kafka, Redis, archivo en S3
   particiones/             # tabla de asignación y conexión a la partición de cada usuario
