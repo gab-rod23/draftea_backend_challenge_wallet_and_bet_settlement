@@ -9,6 +9,8 @@ El detalle de cada discusión está en las transcripciones y en los ADRs.
 - **Sobrediseño.** Propuso preparar el modelo para apuestas combinadas y cuentas con tipo para bonos, que el enunciado no pide. ([ADR-005](../docs/decisions/005-alcance-apuestas-simples-y-bonos-fuera.md))
 - **Explicaciones difíciles de seguir.** Su propuesta de liquidar por "estado deseado" era correcta pero difícil de explicar y auditar; la reemplazamos por un diseño propio.
 - **Interpretó mal una propuesta nuestra:** entendió que una cola reemplazaba a la idempotencia, cuando proponíamos usar ambas.
+- **Costos mal afirmados:** dijo que Kafka era más caro que SQS. Al preguntarle si también contra SQS + SNS, corrigió: con nuestro volumen (unos 10 mil millones de mensajes al mes), Kafka probablemente sea más barato. ([ADR-007](../docs/decisions/007-mensajeria-kafka.md))
+- **Descarte apresurado:** descartó DynamoDB sin analizarla. Al preguntarle si hacía falta SQL, reconoció que DynamoDB cumple los requisitos y eliminaría las 4 particiones.
 
 ## Qué corregimos y por qué
 
@@ -17,6 +19,11 @@ El detalle de cada discusión está en las transcripciones y en los ADRs.
 - **C1, cantidad de particiones:** la IA proponía 8. Bajamos a 4 por costo, verificando que el presupuesto de caída lo admite.
 - **C1, asignación de usuarios:** la IA proponía una regla fija sobre el id. Decidimos asignar al azar al registrarse y guardarlo en una tabla, para poder mudar usuarios cambiando una fila.
 - **G3, liquidación:** diseño propio (colas, estado por mercado y por apuesta, app de pagos idempotente, corrección como reversa más nuevo pago). La IA aportó guardar la clave de idempotencia en la misma transacción que el pago y la clave combinada.
+- **Base de datos:** elegimos Aurora PostgreSQL en lugar de RDS por el relevo más rápido; además elimina la ventana de pérdida de datos que habíamos aceptado si caía el respaldo. Agregamos S3 con bloqueo de objetos para el archivo de 5 años.
+- **Tres aplicaciones:** señalamos que agrupar módulos rompe la responsabilidad única; la mantenemos en el código (módulos separados) y agrupamos solo al desplegar, por costo operativo.
+- **Apuestas perdedoras:** la IA propuso un comando por apuesta, también para las perdedoras (cientos de miles de mensajes que solo cambian un estado). Propusimos cerrarlas con consultas y un SUM de sus montos. La IA ajustó: filtrar por "no ganó y no está anulada" (no por "no pagada", que incluiría ganadores con el pago en cola), hacerlo en tandas, registrar la suma como movimiento entre cuentas de la casa en la misma transacción, y procesarlas en paralelo con las ganadoras porque también cuentan para el plazo de 60 s.
+- **Escalado de Fargate:** la IA propuso escalar antes de cada partido. Objetamos que, con partidos a toda hora, el servicio estaría casi siempre escalado. Quedó un escalado automático que mantiene el uso en 30%: la ráfaga de 3 veces entra en el margen sin depender de calendarios.
+- **Reintentos al apostar:** la IA propuso usar como clave de idempotencia el código que genera la app. Decidimos que el servidor arme la clave a partir de ese código y del id del usuario, para que dos usuarios no choquen y un código ajeno no afecte a otro usuario.
 - **G1, combinadas:** criterio propio para decidir cuándo preparar el modelo: solo si la funcionalidad está acordada como entrega futura.
 
 ## Propuestas nuestras que la IA objetó, y aceptamos la objeción

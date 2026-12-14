@@ -10,3 +10,5 @@ contexto, opciones consideradas, decisión, qué sacrificamos, qué nos haría c
 | [003](003-saldo-negativo-por-correcciones.md) | Saldo negativo por correcciones | Aceptada |
 | [004](004-liquidacion-idempotente-y-correcciones.md) | Liquidación idempotente y correcciones | Aceptada |
 | [005](005-alcance-apuestas-simples-y-bonos-fuera.md) | Alcance: solo apuestas simples y bonos fuera | Aceptada |
+| [006](006-base-de-datos-aurora-postgresql.md) | Base de datos: Aurora PostgreSQL | Aceptada |
+| [007](007-mensajeria-kafka.md) | Colas y eventos con Kafka | Aceptada |
