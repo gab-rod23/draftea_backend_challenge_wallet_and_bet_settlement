@@ -22,5 +22,7 @@
 
 **Qué verificamos y cómo**  
 - **Contra el enunciado:** solo apuestas simples, un único saldo y el 99.95% "durante eventos en vivo"; las tres cambiaron decisiones.
-- **Con datos reales:** agendas de México y promedios de goles: ~480 h/mes en vivo, ~520 apuestas/s (G11).
-- **Pendiente:** el tamaño de la base y la concurrencia del saldo, con prueba de carga y un test que intente romperla.
+- **Con datos reales:** agendas de MÃ©xico y promedios de goles: ~480 h/mes en vivo, ~520 apuestas/s (G11).
+- **ExtensiÃ³n y enlaces:** pÃ¡ginas medidas en GitHub ya renderizadas; enlaces revisados con un script.
+- **Transcripciones:** completas; Ãºnico cambio, el email del usuario reemplazado por `[email omitido]`, verificado archivo por archivo.
+- **Pendiente:** el tamaÃ±o de la base y la concurrencia del saldo, con prueba de carga y un test que intente romperla.
