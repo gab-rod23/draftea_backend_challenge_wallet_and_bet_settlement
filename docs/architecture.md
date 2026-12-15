@@ -51,24 +51,18 @@ flowchart TB
     A3 --> S3
 ```
 
-| Contenedor | Responsabilidad | Escala según |
-|---|---|---|
-| **App 1: apuestas y billetera** | Recibir apuestas, validar cuota y mercado, manejar apuestas pendientes (ADR-002), mover dinero en la partición del usuario, depósitos, retiros, aplicar los comandos de pago de la liquidación | Apuestas por segundo |
-| **App 2: liquidación** | Recibir resultados, descartar duplicados y versiones viejas, orquestar el pago de cada mercado y las correcciones (ADR-004) | Mercados por liquidar |
-| **App 3: cuotas y eventos** | Pasar las cuotas del proveedor a Kafka; publicar los eventos de las bandejas de salida; mantener Redis; archivar en S3 | Mensajes por segundo |
-| **Aurora, 4 particiones** | Saldos, movimientos, apuestas, marcas de idempotencia, cuentas de la casa y bandeja de salida de cada partición (ADR-001, ADR-006) | Fijo; se agregan particiones |
-| **Aurora, catálogo** | Tabla de asignación usuario → partición, mercados, resultados vigentes y su versión | Fijo, poco volumen |
-| **Kafka** | Cuotas, resultados, comandos de pago y eventos para otros equipos (ADR-007) | Particiones del tópico |
-| **Redis** | Saldo para mostrar, hasta 1 s de atraso (G5) | Lecturas por segundo |
-| **S3 con Object Lock** | Archivo inmutable de movimientos durante 5 años | Volumen |
+- **App 1, apuestas y billetera** (escala con apuestas/s): recibe apuestas, maneja las pendientes (ADR-002), depósitos y retiros, y aplica los comandos de pago. Es la única que mueve dinero.
+- **App 2, liquidación** (escala con mercados por liquidar): recibe resultados, descarta duplicados y versiones viejas, orquesta pagos y correcciones (ADR-004).
+- **App 3, cuotas y eventos** (escala con mensajes/s): pasa cuotas a Kafka, publica las bandejas de salida, mantiene Redis y archiva en S3.
+- **Almacenes:** qué guarda cada uno, en [data-and-events.md](data-and-events.md#3-almacenes).
 
-**Dónde corren:** ECS con Fargate, en 3 zonas de una región. El escalado mantiene el uso de la App 1 en 30%: la ráfaga tras un gol (3 veces el pico, 60 s) entra sin esperar contenedores nuevos, que tardan 30–60 s. En local, `docker compose` con PostgreSQL, Kafka y Redis, y una carpeta en lugar de S3.
+**Dónde corren:** ECS con Fargate, en 3 zonas de una región. El escalado mantiene el uso de la App 1 en 30%: la ráfaga tras un gol (3 veces el pico, 60 s) entra sin esperar contenedores nuevos, que tardan 30–60 s. En local, `docker compose`.
 
-**Por qué tres aplicaciones:** arrancamos con pocas piezas para que 6 personas puedan operarlas, agrupando módulos que se comportan igual: la App 1 está en el camino de cada apuesta, la App 2 trabaja a ráfagas y la App 3 no toca dinero. Cada responsabilidad sigue siendo un módulo separado (sección 6), así que separar una app más adelante no requiere rediseñar ([ADR-008](decisions/008-tres-aplicaciones-desplegables.md)).
+**Por qué tres aplicaciones:** pocas piezas para 6 personas, agrupando módulos que se comportan igual: la App 1 está en el camino de cada apuesta, la App 2 trabaja a ráfagas y la App 3 no toca dinero. Cada responsabilidad sigue siendo un módulo (sección 6): separar una app no requiere rediseñar ([ADR-008](decisions/008-tres-aplicaciones-desplegables.md)).
 
 ### Fronteras: quién puede hacer qué
 
-- **Solo la App 1 mueve dinero.** Todo cambio de saldo, incluido el pago de una apuesta ganadora, ocurre en una transacción de la partición del usuario. La App 2 no escribe saldos: envía comandos de pago.
+- **Solo la App 1 mueve dinero,** en una transacción de la partición del usuario. La App 2 envía comandos de pago.
 - **Cada transacción toca una sola partición.** Nunca se escribe en dos bases a la vez (ADR-001).
 - **Los demás equipos solo reciben eventos.** No leen nuestras bases.
 - **La tabla de asignación y los mercados** se leen desde una copia en memoria en cada instancia; si el catálogo no responde, se sigue operando con la copia.

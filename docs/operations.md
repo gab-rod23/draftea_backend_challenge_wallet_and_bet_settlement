@@ -52,7 +52,7 @@ El orquestador escala con instancias, y "una transacción, una partición" sigue
 | Eventos | p99 < 5 s | `publicado_en − creado_en` |
 | Depósitos y retiros | 99.9% | Como apuestas, todo el mes |
 
-**Invariante:** la conciliación diaria (data-and-events.md, sección 6) da cero; cualquier diferencia despierta a la guardia.
+**Invariante:** la conciliación diaria (data-and-events.md, sección 1) da cero; cualquier diferencia despierta a la guardia.
 
 **Presupuesto:** alertas si el ritmo de errores lo agotaría en una hora (rápida) o en un día (lenta). Agotado, se congelan las funciones nuevas hasta el mes siguiente; arreglos, parches de seguridad y cambios regulatorios siguen, porque frenarlos impediría reducir las caídas futuras.
 
