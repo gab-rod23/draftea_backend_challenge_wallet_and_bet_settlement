@@ -1,6 +1,6 @@
 # Supuestos
 
-Hueco → **supuesto** → *pregunta a Draftea*. ⚠ = cambiaría la arquitectura; van primero.
+Hueco → **supuesto** → *pregunta*. ⚠ = cambiaría la arquitectura (van primero).
 
 **Contradicciones**  
 - **C1 ⚠ 99.95% contra "el dinero nunca se pierde".** → **Sin saldo confirmado, se rechaza; 4 particiones: una falla afecta al 25%** ([ADR-001](decisions/001-particionado-y-alta-disponibilidad-del-saldo.md)). → *¿Rechazar o aceptar con riesgo de sobregiro?*
@@ -15,8 +15,8 @@ Hueco → **supuesto** → *pregunta a Draftea*. ⚠ = cambiaría la arquitectur
 - **G11 Volumen y horas en vivo.** → **Por agendas reales: ~16 h/día en vivo (~14 min/mes de caída), ~520 apuestas/s** ([operations](operations.md)). → *¿Volumen real por hora? ¿Los 12 mil/s incluyen goles simultáneos?*
 - **G12 Sistema actual.** → **3 millones de usuarios implican reemplazar una billetera: sincronizar y mudar por grupos.** → *¿Tecnología actual? ¿Apuestas abiertas al mudar?*
 - **G2 Resultados no binarios.** → **Factor por selección: gana, pierde, anulada o fraccional.** → *¿Qué mercados?*
-- **G4 Reloj de liquidación.** → **Desde que recibimos el resultado.** → *¿Confirman?*
-- **G5 Lectura de saldo.** → **Mostrar con hasta 1 s de atraso; debitar con consistencia fuerte.**
+- **G4 Reloj de liquidación.** → **Desde que recibimos el resultado.**
+- **G5 Saldo.** → **Mostrar con 1 s de atraso; debitar, consistencia fuerte.**
 - **G6 Retiros y límites.** → **El retiro reserva el monto; KYC, antifraude y juego responsable son de otro sistema; aquí, mínimos y máximos por mercado.** → *¿Aprobación manual?*
 - **G8 País y moneda.** → **México (por MXN); una cuenta por moneda.** → *¿Segundo país? ¿Residencia de datos?*
 - **G10 Otras operaciones.** → **99.9% para depósitos y retiros.** → *¿SLO actual?*

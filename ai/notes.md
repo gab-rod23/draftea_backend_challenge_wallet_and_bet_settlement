@@ -1,18 +1,14 @@
 # Notas sobre el uso de IA
 
-Detalle en las transcripciones y los ADRs.
-
 **Dónde la IA se equivocó o se quedó corta**  
 - **Números sin respaldo:** 72 h para corregir sin revisión, 300 apuestas/s y 180 h/mes en vivo, sin base (uno era un ejemplo suyo convertido en dato).
 - **Errores de diseño:** una fila de la casa actualizada en cada apuesta y una verificación inútil (con partida doble, la suma siempre es cero).
 - **Supuestos cómodos y a la ligera:** sin espera en vivo, el p99 era trivial (ADR-002); Kafka "más caro" que SQS (ADR-007); DynamoDB descartada sin análisis; un sistema nuevo cuando 3 millones de usuarios implican uno existente (G12).
-- **Sobrediseño:** combinadas y bonos que el enunciado no pide (ADR-005).
-- **Extensión mal medida:** 500 palabras por página; en GitHub ocupaban hasta el doble.
+- **Sobrediseño y extensión:** combinadas y bonos no pedidos (ADR-005); contó 500 palabras por página y en GitHub ocupaban hasta el doble.
 
 **Qué corregimos y por qué**  
 - **Liquidación:** rechazamos su diseño por "estado deseado", difícil de auditar, por uno propio; la IA aportó guardar la clave en la misma transacción que el pago.
-- **Perdedoras:** un SUM por tanda en vez de un comando por apuesta.
-- **Correcciones:** flujo separado, sin volver a "aceptada".
+- **Perdedoras y correcciones:** un SUM por tanda en vez de un comando por apuesta; correcciones en un flujo separado.
 - **Esquemas:** ampliar el mismo aviso en vez de `v1` y `v2` en paralelo.
 - **Cuota y particiones:** confirmar cualquier cambio de cuota; 4 particiones en vez de 8, con asignación en una tabla.
 - **Tres aplicaciones** con módulos separados en el código (ADR-008).
