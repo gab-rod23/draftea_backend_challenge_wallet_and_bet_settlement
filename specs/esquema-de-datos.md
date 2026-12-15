@@ -109,6 +109,7 @@ Una fila por apuesta corregida: `apuesta_id`, `version_anterior`, `version_nueva
 | `asignacion` | `usuario_id` (PK), `particion`, `pais`, `congelado_hasta` (mudanzas) |
 | `mercados` | `id`, `evento_id`, `estado` (`ABIERTO`, `SUSPENDIDO`, `CERRADO`, `PAGO_EN_PROCESO`, `PAGADO`), `resultado_vigente`, `version_vigente`, `resultado_desde` |
 | `resultados_recibidos` | `id_mensaje` (PK), `mercado_id`, `version`, `recibido_en`: descarta duplicados; se conserva 30 días |
+| `bandeja_salida` | Igual que en las particiones: `ResultadoRecibido`, `MercadoLiquidado` y cambios de mercado salen de acá, con su propio publicador |
 
 ## Criterios de aceptación
 
