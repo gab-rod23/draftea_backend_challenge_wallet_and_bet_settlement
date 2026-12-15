@@ -167,7 +167,7 @@ sequenceDiagram
 
 ## 6. Organización del código
 
-Un solo repositorio de Go con tres ejecutables. Cada responsabilidad es un módulo con fronteras propias, aunque varios módulos se desplieguen juntos.
+Un repositorio de Go con tres ejecutables; cada responsabilidad es un módulo con fronteras propias.
 
 ```text
 cmd/
@@ -209,14 +209,13 @@ Cada módulo se divide en tres capas:
 - **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`liquidacion`): varias instancias sin pisarse.
 - **Procesamiento por tandas** (`billetera`): cerrar perdedoras con una suma por tanda.
 - **Reintentos con espera creciente** y **cola de mensajes fallidos (DLQ)**: superar fallas pasajeras; un pago que siempre falla va a revisión sin frenar a los demás.
-- **Ampliar y después contraer:** cambiar esquemas de eventos y tablas sin romper a nadie.
+- **Ampliar y después contraer:** cambiar esquemas sin romper a nadie.
 - **Modelo de lectura separado** (Redis): mostrar saldo sin cargar las particiones (G5).
 
 ### Patrones considerados y descartados
 
 - **Un microservicio por módulo:** ocho piezas para 6 personas y un salto de red en cada apuesta (ADR-008).
 - ***Event sourcing*:** los movimientos ya explican cada saldo; reconstruirlo en cada apuesta es caro. **CQRS completo:** solo el saldo para mostrar necesita un modelo aparte.
-- **Motor de flujos (Temporal):** otra plataforma; los estados en la base alcanzan.
-- **Transacciones distribuidas:** el problema del proxy de dos bases (ADR-001).
+- **Motor de flujos (Temporal):** otra plataforma; los estados en la base alcanzan. **Transacciones distribuidas:** el problema del proxy de dos bases (ADR-001).
 - **Captura de cambios (Debezium) para la bandeja:** una pieza más; consultarla cumple los 5 s. Sí sirve para sincronizar desde la billetera actual, si su base lo permite (G12).
 - **Versiones de eventos en paralelo:** duplica los avisos. **Un comando por perdedora:** cientos de miles de mensajes que solo cambian un estado.
