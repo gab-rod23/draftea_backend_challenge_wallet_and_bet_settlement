@@ -24,4 +24,4 @@
 - **Con datos reales:** agendas de MÃ©xico y promedios de goles: ~480 h/mes en vivo, ~520 apuestas/s (G11).
 - **ExtensiÃ³n y enlaces:** pÃ¡ginas medidas en GitHub ya renderizadas; enlaces revisados con un script.
 - **Transcripciones:** completas; solo se tapÃ³ el email del usuario (`[email omitido]`), verificado archivo por archivo.
-- **Pendiente:** el tamaÃ±o de la base y la concurrencia del saldo, con prueba de carga y un test que intente romperla.
+- **Pendiente:** tamaÃ±o de la base y concurrencia del saldo: prueba de carga y un test que intente romperla.
