@@ -8,8 +8,7 @@
 
 **Qué corregimos y por qué**  
 - **Liquidación:** rechazamos su diseño por "estado deseado", difícil de auditar, por uno propio; la IA aportó guardar la clave en la misma transacción que el pago.
-- **Perdedoras y correcciones:** un SUM por tanda en vez de un comando por apuesta; correcciones en un flujo separado.
-- **Esquemas:** ampliar el mismo aviso en vez de `v1` y `v2` en paralelo.
+- **Perdedoras, correcciones y esquemas:** un SUM por tanda en vez de un comando por apuesta; correcciones en un flujo separado; ampliar el mismo aviso en vez de `v1` y `v2`.
 - **Cuota y particiones:** confirmar cualquier cambio de cuota; 4 particiones en vez de 8, con asignación en una tabla.
 - **Tres aplicaciones** con módulos separados en el código (ADR-008).
 - **Operación:** escalado al 30% de uso, canario en partidos moderados, sincronización desde el principio en la migración, 12 meses de historial, guardia que escala.
@@ -24,5 +23,5 @@
 - **Contra el enunciado:** solo apuestas simples, un único saldo y el 99.95% "durante eventos en vivo"; las tres cambiaron decisiones.
 - **Con datos reales:** agendas de MÃ©xico y promedios de goles: ~480 h/mes en vivo, ~520 apuestas/s (G11).
 - **ExtensiÃ³n y enlaces:** pÃ¡ginas medidas en GitHub ya renderizadas; enlaces revisados con un script.
-- **Transcripciones:** completas; Ãºnico cambio, el email del usuario reemplazado por `[email omitido]`, verificado archivo por archivo.
+- **Transcripciones:** completas; solo se tapÃ³ el email del usuario (`[email omitido]`), verificado archivo por archivo.
 - **Pendiente:** el tamaÃ±o de la base y la concurrencia del saldo, con prueba de carga y un test que intente romperla.
