@@ -9621,3 +9621,383 @@ bueno, incluila y despues confirmo lo del mail y el formato
 
 > 🔧 `export_transcript`
 
+> 🔧 `Bash` — Inspect each export's files, dates, sessions and email count
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Peek at first user messages of the side sessions
+
+> 🔧 `wrap_up` — Las cuatro sesiones están exportadas en Descargas. Esta sesión y la sesión 1 salen en un solo archivo, que reemplaza al zip viejo e incompleto. El único dato pe
+
+Exporté las sesiones y revisé qué tiene cada una. Están en tu carpeta Descargas; no subí nada al repositorio.
+
+| Archivo en Descargas | Sesión | Período | Tamaño |
+|---|---|---|---|
+| `session-export-1797377202238.zip` | **Sesión 1 + esta sesión** | 12/12 → hoy | 5.3 MB |
+| `session-export-1797377199324.zip` | ADR-006 | 13/12, 1 minuto | 363 KB |
+| `session-export-1797377199818.zip` | Métricas P99 y throughput | 12/12, 3 minutos | 319 KB |
+| `session-export-1797377200283.zip` | AWS Fargate vs EKS | 13/12, 1 minuto | 317 KB |
+
+**Hallazgo: la sesión 1 y esta son la misma conversación de la app.** Cuando una conversación se queda sin espacio, la app la resume y sigue en un archivo nuevo, pero el export las junta. Por eso un solo zip cubre todo, del 12/12 hasta hoy, incluida la búsqueda que hice con un agente auxiliar. Así se resuelve el zip viejo incompleto, que queda reemplazado y se puede borrar.
+
+**Esta sesión la vuelvo a exportar al final,** después de cerrar `ai/notes.md` y la revisión final, para que quede completa. El export de hoy sirvió para comprobar qué incluye.
+
+**Datos personales:** en los cuatro exports, lo único personal es tu email. Aparece unas 26 veces en la conversación principal y 3 en cada una de las otras, siempre en el contexto que la app me agrega. En los metadatos no aparece. No hay datos de ningún empleador.
+
+## 🧑 Usuario · 2026-12-15 23:27
+
+Sí, ambas cosas
+
+## 🤖 Claude · 2026-12-15 23:27
+
+> 🔧 `update_plan` — Tapo el email en los exports y genero una versión legible de cada sesión, sin subir nada todavía.
+
+> 🔧 `Bash` — Check available zip and JSON tools
+
+> 🔧 `Bash` — Survey transcript entry types and check zip module
+
+> 🔧 `Bash` — List user text entries with their flags
+
+> 🔧 `Write` — C:\Users\Usuario\AppData\Local\Temp\claude\s\826832020333\scratchpad\transcripts\procesar.pl
+
+> 🔧 `update_plan`
+
+Armé un script que tapa el email y genera la versión legible a la vez. Lo corro sobre los cuatro exports, primero en una carpeta temporal, sin tocar el repositorio.
+
+> 🔧 `Bash` — Redact email and build readable versions in scratch
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Verify zips and summarize the readable versions
+
+> 🔧 `Bash` — Find remaining surname mentions in main zip
+
+> 🔧 `Bash` — Widen redaction pattern and fix encoding in script
+
+> 🔧 `Bash` — Regenerate all four and verify results
+
+> 🔧 `Bash` — Spot-check notices, pasted text and summaries
+
+> 🔧 `Bash` — Place new transcripts in repo, set aside old zip
+
+> 🔧 `Edit` — C:\Users\Usuario\.claude\projects\C--Users-Usuario-Claude-Code-Traducci-n-ejercicio-t-cnico\memory\draftea-challenge-status.md
+
+> 🔧 `wrap_up` — Los cuatro transcripts ya están en ai/transcripts: el zip original con el email tapado y una versión legible en Markdown de cada uno. Verifiqué que no queda el 
+
+Ya están las dos cosas: el email tapado y una versión legible por sesión. Los archivos están en `ai/transcripts/` y todavía no hay nada commiteado.
+
+| Sesión | Zip original | Versión legible |
+|---|---|---|
+| Principal (12/12 → hoy) | [2026-12-12-sesion-principal.zip](ai/transcripts/2026-12-12-sesion-principal.zip) (5.3 MB) | [2026-12-12-sesion-principal.md](ai/transcripts/2026-12-12-sesion-principal.md): 169 mensajes tuyos, 746 llamadas a herramientas |
+| Métricas P99 y throughput | `.zip` | [2026-12-12-metricas-p99-y-throughput.md](ai/transcripts/2026-12-12-metricas-p99-y-throughput.md) |
+| ADR-006 | `.zip` | [2026-12-13-adr-006-aurora-postgresql.md](ai/transcripts/2026-12-13-adr-006-aurora-postgresql.md) |
+| AWS Fargate vs EKS | `.zip` | [2026-12-13-aws-fargate-vs-eks.md](ai/transcripts/2026-12-13-aws-fargate-vs-eks.md) |
+
+**Qué tiene la versión legible:**
+- Tus mensajes y mis respuestas, con la hora.
+- Una línea 🔧 por cada herramienta que usé.
+- Lo que pegaste (por ejemplo, los errores de `git`) aparece marcado como "Texto pegado".
+- Los 4 avisos de cuando el filtro de seguridad cortó una respuesta, que son caminos sin salida que el enunciado quiere ver.
+- Los 3 resúmenes automáticos de cuando la conversación se quedó sin espacio, plegados.
+- El encabezado de cada archivo explica todo esto y aclara que el único cambio es el email.
+
+**Qué verifiqué:**
+- Tu email no queda en ningún archivo.
+- Los 4 zips se abren sin errores.
+
+**Dos cosas que conviene que sepas:**
+- **El script que hace todo esto no lo voy a subir.** El patrón que usa para encontrar tu email permite reconstruirlo. Queda en una carpeta temporal y, si hace falta, lo describo en `ai/notes.md`.
+- **Tu nombre aparece suelto en mis comandos.** Cuando busqué datos personales, escribí "gabriel" y "rodriguez" como palabras de búsqueda, y esos comandos quedan en la transcripción. El email no aparece. Yo lo dejaría así, porque tu nombre igual va a estar asociado a la entrega. Si preferís taparlo, decime.
+
+Del zip viejo e incompleto de la sesión 1 lo saqué del repositorio y lo guardé en la carpeta temporal, sin borrarlo. Lo reemplaza el zip de la sesión principal, que lo incluye completo.
+
+**Pendiente:** al final vuelvo a exportar la sesión principal para que incluya todo, hasta el último mensaje, y recién ahí se commitea.
+
+## 🧑 Usuario · 2026-12-15 23:33
+
+Ya los reviso
+
+## 🤖 Claude · 2026-12-15 23:33
+
+Dale, revisalos tranquilo. Los archivos están en `ai/transcripts/`:
+
+- **Las versiones legibles (`.md`):** se pueden abrir desde el panel de archivos de la app o con cualquier editor. La principal es larga, unas 600 KB, así que conviene buscar con Ctrl+F en lugar de leerla entera.
+- **Los zips:** son los originales con el email tapado. No hace falta abrirlos, salvo que quieras comprobar algo puntual.
+
+Cuando termines, decime si querés cambiar algo, por ejemplo tapar también tu nombre o sacar alguna sesión. Después seguimos con `ai/notes.md`.
+
+## 🧑 Usuario · 2026-12-15 23:34
+
+pasame la url de donde revisar los transcripts
+
+## 🤖 Claude · 2026-12-15 23:34
+
+Todavía no hay una URL, porque los archivos no están subidos a GitHub. Están solo en tu computadora, a la espera de que los revises. Podés abrirlos con estos enlaces, que se abren en el panel de archivos de la app:
+
+- [Sesión principal](ai/transcripts/2026-12-12-sesion-principal.md)
+- [Métricas P99 y throughput](ai/transcripts/2026-12-12-metricas-p99-y-throughput.md)
+- [ADR-006 Aurora PostgreSQL](ai/transcripts/2026-12-13-adr-006-aurora-postgresql.md)
+- [AWS Fargate vs EKS](ai/transcripts/2026-12-13-aws-fargate-vs-eks.md)
+
+También están en la carpeta `C:\Users\Usuario\Claude Code\Traducción ejercicio técnico\repo\ai\transcripts`.
+
+Si preferís verlos en GitHub, tal como los va a ver el evaluador, puedo subirlos a la rama `docs/assumptions`. Eso los hace públicos antes de que los revises, así que recomiendo revisarlos primero en local. Si en GitHub encontrás algo que cambiar, se puede corregir, pero quedaría en el historial de la rama.
+
+## 🧑 Usuario · 2026-12-15 23:34
+
+Subilos a GitHub así los reviso ahí
+
+## 🤖 Claude · 2026-12-15 23:34
+
+> 🔧 `Bash` — Commit and push the transcripts
+
+> 🔧 `navigate` — https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/6df6a03/ai/transcripts/2026-12-13-aws-fargate-vs-eks.md
+
+Ya está subido. Compruebo que GitHub muestre bien la sesión principal, porque es un archivo grande.
+
+> 🔧 `navigate` — https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/6df6a03/ai/transcripts/2026-12-12-sesion-principal.md
+
+> 🔧 `javascript_tool`
+
+> 🔧 `wrap_up` — Los cuatro transcripts están subidos a la rama docs/assumptions (commit 6df6a03), con el email tapado; GitHub muestra bien incluso la sesión principal. Falta tu
+
+Ya están subidos (commit `6df6a03`). Comprobé que GitHub muestra bien la sesión principal, a pesar de ser grande. Para revisarlos:
+
+- **Carpeta con todo:** https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/tree/docs/assumptions/ai/transcripts
+- **Sesión principal:** https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/docs/assumptions/ai/transcripts/2026-12-12-sesion-principal.md
+- **Métricas P99 y throughput:** https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/docs/assumptions/ai/transcripts/2026-12-12-metricas-p99-y-throughput.md
+- **ADR-006:** https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/docs/assumptions/ai/transcripts/2026-12-13-adr-006-aurora-postgresql.md
+- **AWS Fargate vs EKS:** https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/docs/assumptions/ai/transcripts/2026-12-13-aws-fargate-vs-eks.md
+
+**Para revisar la principal:** es larga, así que conviene buscar con Ctrl+F. Te sugiero tres búsquedas:
+- **"Aviso de la app":** los cortes del filtro de seguridad.
+- **"Resumen automático":** los puntos donde la conversación se compactó.
+- **"Usuario":** para saltar entre tus mensajes.
+
+Si encontrás algo que cambiar, decime y lo corrijo antes de la exportación final.
+
+## 🧑 Usuario · 2026-12-15 23:36
+
+revisa los transcripts porque hay problemas con algunos caracteres como lo acentos
+
+## 🤖 Claude · 2026-12-15 23:36
+
+> 🔧 `Bash` — Search transcripts for broken characters
+
+> 🔧 `Bash` — Inventory non-ASCII characters in the main transcript
+
+> 🔧 `Bash` — Show lines with unusual characters
+
+> 🔧 `Bash` — Fix title encoding and regenerate readable versions
+
+> 🔧 `Bash` — Commit and push the encoding fix
+
+> 🔧 `navigate` — https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/blob/8d649d7/ai/transcripts/2026-12-12-sesion-principal.md
+
+> 🔧 `javascript_tool`
+
+> 🔧 `wrap_up` — Los acentos rotos estaban solo en el título de tres transcripciones legibles; ya están corregidos y subidos (commit 8d649d7). En GitHub no queda ningún carácter
+
+Ya está corregido y subido (commit `8d649d7`).
+
+**Qué fallaba:** los acentos rotos estaban solo en el título de tres de los cuatro archivos, por ejemplo "SesiÃ³n principal" en lugar de "Sesión principal". El script no interpretaba bien los acentos del título que le pasaba yo. El de AWS no tenía acentos, por eso salía bien.
+
+**Qué verifiqué después de corregirlo:**
+- En los cuatro archivos ya no quedan caracteres rotos.
+- En GitHub revisé la sesión principal completa, unos 500 mil caracteres, y no aparece ningún carácter roto.
+- El contenido de las conversaciones nunca tuvo el problema: los acentos, las "ñ" y los signos "¿" estaban bien.
+
+**Algo que puede parecer un error y no lo es:** algunos de tus mensajes no tienen acentos, o tienen uno distinto, porque así los escribiste. Por ejemplo, "terminologìa" o "explicamelo". Eso queda tal cual, porque la transcripción no se edita.
+
+Si ves otro carácter raro en algún lugar puntual, pasame la frase y lo busco.
+
+## 🧑 Usuario · 2026-12-15 23:40
+
+sigamos con notes.md
+
+## 🤖 Claude · 2026-12-15 23:40
+
+> 🔧 `Bash` — Read current ai/notes.md
+
+Agrego lo que quedó pendiente. Como `ai/notes.md` ya ocupa una página, compenso acortando otras líneas.
+
+> 🔧 `Bash` — Add new entries to notes, commit and push
+
+> 🔧 `browser_batch`
+
+Quedó en 1.08 páginas A4, apenas pasado del límite de 1 página. Acorto tres o cuatro líneas sin sacar ningún hecho.
+
+> 🔧 `Bash` — Merge lines to fit one page, commit and push
+
+> 🔧 `browser_batch`
+
+Sigue pasado por unos 2 renglones (1.05 A4). Recorto palabras en las líneas más largas.
+
+> 🔧 `Bash` — Tighten wording, commit and push
+
+> 🔧 `browser_batch`
+
+Era la versión en caché de la rama; mido sobre el commit nuevo.
+
+> 🔧 `browser_batch`
+
+> 🔧 `Bash` — Check whether the last edits applied
+
+Encontré un error mío: el último recorte no se aplicó, y además metió un carácter roto ("tamaÃ±o"). Reviso si los commits anteriores de hoy también dañaron acentos.
+
+> 🔧 `Bash` — Find broken characters in notes
+
+Hay cuatro líneas con acentos rotos. Para no arrastrar más errores, reescribo el archivo completo con el texto final, en lugar de seguir con reemplazos.
+
+> 🔧 `Read` — C:\Users\Usuario\Claude Code\Traducción ejercicio técnico\repo\ai\notes.md
+
+> 🔧 `Write` — C:\Users\Usuario\Claude Code\Traducción ejercicio técnico\repo\ai\notes.md
+
+Antes de subirlo reviso todo el repositorio, por si este mismo error dañó otro archivo.
+
+> 🔧 `Bash` — Scan repo for broken accents, then commit notes
+
+> 🔧 `browser_batch`
+
+> 🔧 `Write` — C:\Users\Usuario\Claude Code\Traducción ejercicio técnico\repo\ai\notes.md
+
+> 🔧 `Bash` — Commit and push condensed notes
+
+> 🔧 `browser_batch`
+
+> 🔧 `browser_batch`
+
+> 🔧 `Edit` — C:\Users\Usuario\.claude\projects\C--Users-Usuario-Claude-Code-Traducci-n-ejercicio-t-cnico\memory\draftea-challenge-status.md
+
+> 🔧 `wrap_up` — ai/notes.md quedó cerrado y subido (commit 3488d08): suma los huecos de specs, tus decisiones de CI, protección de main y 80% de cobertura, y cómo se trataron l
+
+`ai/notes.md` está cerrado y subido a GitHub (commit `3488d08`). Mide 0.98 páginas A4 renderizado en GitHub, así que entra en el límite de una página, y no tiene acentos rotos.
+
+**Qué agregué:**
+- **Errores de la IA:** al recortar saqué esquemas que el enunciado pide, y la revisión de `specs/` encontró 8 huecos, como "apuesta abierta" sin definir.
+- **Correcciones tuyas:** épicas, historias y subtareas; el CI que bloquea la mezcla y `main` protegida; y la cobertura mínima del 80%, aunque yo proponía no fijar un número.
+- **Verificación:** las páginas se midieron en GitHub, los enlaces se revisaron con un script y en las transcripciones solo se tapó tu email.
+
+Para que entrara en una página junté líneas parecidas, por ejemplo "un solo servidor" y "job cada 30–60 min" en una sola. No saqué ningún hecho.
+
+**Un error mío en el camino:** en el primer intento de recortar, la herramienta que usé no reconoció los acentos. Algunos cambios no se aplicaron y otros rompieron acentos en cuatro líneas, como "MÃ©xico" en lugar de "México". Estuvo publicado en GitHub unos minutos. Lo corregí reescribiendo el archivo completo y revisé todo el repositorio: no hay otro archivo afectado.
+
+**Lo que falta del reto:**
+1. Revisión final de coherencia: los mismos números en todos los documentos (14 min, 480 h, 520 apuestas/s, USD 20k) y los enlaces.
+2. Mezclar la rama a `main`, con tu OK.
+3. Volver a exportar la sesión principal, para que la transcripción quede completa.
+
+## 🧑 Usuario · 2026-12-15 23:44
+
+Sí, revisión final
+
+## 🤖 Claude · 2026-12-15 23:44
+
+> 🔧 `update_plan` — Reviso que números, términos y enlaces coincidan en todos los documentos.
+
+> 🔧 `Bash` — Locate key figures across documents
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Look for stale figures and inconsistent durations
+
+> 🔧 `Bash` — Inspect movement types and README mentions of specs
+
+> 🔧 `Bash` — Show README lines mentioning specs
+
+> 🔧 `Bash` — Read README header and map section
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Fix schema name, add transcripts link, check all links
+
+Todos los enlaces y anclas del repositorio funcionan. Subo los dos arreglos y mido que el README siga entrando en una página.
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Commit and push final review fixes
+
+> 🔧 `browser_batch`
+
+> 🔧 `browser_batch`
+
+El enlace nuevo agregó un renglón y el README quedó en 1.01 páginas A4. Acorto la primera frase para recuperarlo.
+
+> 🔧 `Bash` — Shorten README sentence, commit and push
+
+> 🔧 `browser_batch`
+
+Esa página de commits estaba en caché. Mido directamente el commit nuevo.
+
+> 🔧 `browser_batch`
+
+> 🔧 `Edit` — C:\Users\Usuario\.claude\projects\C--Users-Usuario-Claude-Code-Traducci-n-ejercicio-t-cnico\memory\draftea-challenge-status.md
+
+> 🔧 `wrap_up` — La revisión final terminó: las cifras coinciden en todos los documentos, todos los enlaces y anclas funcionan, y corregí dos detalles (el tipo CORRECCION en el 
+
+Terminé la revisión final. Los documentos son coherentes entre sí y solo hubo dos cosas para corregir. Todo está subido a GitHub (commit `ea48b5b`).
+
+**Qué revisé:**
+- **Cifras clave en todos los documentos:**
+  - 14 min/mes de caída, 480 h/mes en vivo y ~520 apuestas/s.
+  - USD 20,000 (17,500 con reservas), 99.95%, p99 de 400 ms y ráfagas de 12,000/s.
+  - Lock de 60 s, job cada minuto, 24 h hábiles, y retenciones de 7, 15 y 30 días y 5 años.
+
+  Coinciden en todos lados.
+- **Cifras viejas:** 300 apuestas/s, 180 h, 72 h y USD 17k aparecen solo en `ai/notes.md`, a propósito, como ejemplos de errores de la IA. La única mención de "8 particiones" está en el ADR-001, como condición para cambiar de opinión, y es correcta.
+- **Enlaces:** revisé con un script todos los enlaces del repositorio, incluidas las anclas a secciones. Ninguno está roto.
+
+**Qué corregí:**
+1. **`specs/esquema-de-datos.md`:** los movimientos tenían un tipo `REVERSA`, que venía de cuando una corrección hacía "reversa + nuevo pago". Ahora se llama `CORRECCION`, coherente con el ADR-004, donde la corrección mueve solo la diferencia. También ajusté la descripción de la columna `pagado`.
+2. **README:** el mapa del principio no enlazaba las transcripciones. Lo agregué y acorté una frase para que siga entrando en una página (0.99 A4).
+
+**Lo que queda:**
+- **Mezclar `docs/assumptions` a `main`:** hoy `main` no tiene nada del trabajo, y es lo primero que ve el evaluador al abrir el repositorio. Hay dos formas:
+  - Mezcla directa desde acá.
+  - Que abras un PR en GitHub y lo mezcles vos, coherente con las reglas que pusimos en `specs/`.
+- **Exportación final de la sesión principal:** la hago después de la mezcla, así la transcripción queda completa hasta el último mensaje.
+
+## 🧑 Usuario · 2026-12-15 23:46
+
+Lo hago yo
+
+## 🤖 Claude · 2026-12-15 23:46
+
+> 🔧 `Bash` — Check remote branches and commits ahead of main
+
+Encontré algo importante antes de que lo hagas: **en GitHub no existe la rama `main`**. La única rama del repositorio es `docs/assumptions`, y por eso GitHub la usa como rama principal: es la que ve cualquiera que abre el repositorio. No se puede abrir un PR hacia `main`, porque no hay `main` contra la cual comparar.
+
+Tenés dos formas de dejarlo con `main`, las dos desde la página del repositorio en GitHub:
+
+**Opción A: renombrar la rama (la más simple).**
+1. Entrá a https://github.com/gab-rod23/draftea_backend_challenge_wallet_and_bet_settlement/branches
+2. En `docs/assumptions`, abrí el menú de los tres puntos y elegí **Rename branch**.
+3. Escribí `main` y confirmá.
+
+Queda todo el historial y `main` pasa a ser la rama principal.
+
+**Opción B: crear `main` a partir de la rama.**
+1. En la página principal del repositorio, abrí el selector de ramas (donde dice `docs/assumptions`).
+2. Escribí `main` y elegí **Create branch main from docs/assumptions**.
+3. En **Settings → General → Default branch**, cambiá la rama principal a `main`.
+
+Quedan las dos ramas iguales.
+
+**Te recomiendo la A:** deja una sola rama, sin duplicados.
+
+**Sobre el orden:** conviene que primero haga yo la exportación final de la transcripción y la suba a `docs/assumptions`, y después renombres. Si no, el último commit iría directo a `main`, que es justo lo que las reglas de `specs/` prohíben. La transcripción final no va a incluir lo que hablemos después del último export, pero eso es solo el cierre.
+
+¿Hago ahora la exportación final y la subo, así después renombrás?
+
+## 🧑 Usuario · 2026-12-15 23:47
+
+hacelo vos sino
+
+## 🤖 Claude · 2026-12-15 23:47
+
+> 🔧 `Bash` — Check whether GitHub CLI is installed and signed in
+
+> 🔧 `update_plan` — Hago la exportación final, la subo y creo main a partir de la rama.
+
+> 🔧 `export_transcript`
+
