@@ -25,8 +25,10 @@ Cada usuario tiene una cuenta por moneda. Además, cada partición tiene sus cue
 | `usuario_id` | UUID, nulo en cuentas de la casa | |
 | `tipo` | texto | `USUARIO`, `APUESTAS_EN_JUEGO`, `RESULTADO_CASA`, `DEPOSITOS_EN_TRANSITO`, `RETIROS_EN_PROCESO` |
 | `moneda` | texto | `MXN` hoy |
-| `saldo` | BIGINT | Copia calculada de la suma de sus movimientos; se actualiza en la misma transacción |
-| `version` | BIGINT | Sube con cada movimiento; ordena los eventos de la cuenta |
+| `saldo` | BIGINT, nulo en cuentas de la casa | Solo cuentas de usuario: copia de la suma de sus movimientos, actualizada en la misma transacción |
+| `version` | BIGINT, nulo en cuentas de la casa | Solo cuentas de usuario: sube con cada movimiento y ordena sus eventos |
+
+**Las cuentas de la casa no guardan saldo.** Si cada apuesta actualizara la fila de `APUESTAS_EN_JUEGO`, las ~3,000 apuestas/s de una partición harían fila para bloquearla (a 2 ms cada una, no pasan más de 500/s). Sus movimientos solo se insertan, y su saldo se **calcula con una suma** cada pocos segundos, para reportes y conciliación: nadie aprueba nada con él.
 
 Única: (`usuario_id`, `moneda`) para cuentas de usuario. El saldo de usuario puede ser negativo solo por correcciones y contracargos (ADR-003); las reglas de apuesta y retiro exigen saldo suficiente.
 
@@ -85,7 +87,7 @@ stateDiagram-v2
     DEVUELTA --> PERDIDA: corrección
 ```
 
-Una corrección lleva la apuesta directamente de un estado final al nuevo, con el movimiento de la diferencia en la misma transacción. Nunca vuelve a un estado abierto, así que ningún otro proceso la toma por error y el cajón "apuestas en juego" no se toca.
+Una corrección salta de un estado final a otro, moviendo la diferencia en la misma transacción. Nunca vuelve a un estado abierto: ningún proceso la toma por error.
 
 ### Correcciones
 Una fila por apuesta corregida: `apuesta_id`, `version_anterior`, `version_nueva`, `estado_anterior`, `estado_nuevo`, `monto_movido`, `transaccion_id`, `creada_en`. Solo se insertan. Responde a "¿por qué cambió esta apuesta?" sin buscar en los logs.
@@ -106,19 +108,12 @@ Una fila por apuesta corregida: `apuesta_id`, `version_anterior`, `version_nueva
 | Corregir | `correccion:{apuesta_id}:{versión anterior}:{versión nueva}` |
 | Cerrar perdedoras | No necesita clave: cada tanda toma solo apuestas abiertas |
 
-**Por qué 15 días:** cubre con margen los reintentos de la app (minutos) y las correcciones (24 h hábiles, unos 4 días corridos con fin de semana y feriado). **Depósitos:** además de la clave, el movimiento guarda el id de confirmación del proveedor con una restricción de unicidad permanente. Una confirmación repetida meses después tampoco acredita dos veces.
+**15 días** cubren los reintentos (minutos) y las correcciones (24 h hábiles, ~4 días corridos). **Depósitos:** el id de confirmación del proveedor es único para siempre en los movimientos: una confirmación repetida meses después tampoco acredita dos veces.
 
 ### Bandeja de salida
 `id` (secuencial), `tipo_evento`, `clave` (usuario o mercado), `contenido` (JSON), `creado_en`, `publicado_en` (nulo hasta publicarse). Se inserta en la misma transacción que el cambio que describe. Dividida por día: las filas publicadas se eliminan a los 3 días borrando el día entero (ya están en Kafka y en S3).
 
-**Publicador (App 3):** un bucle continuo por partición, no un job periódico. Unas 10 veces por segundo:
-1. Lee hasta 1,000 filas con `publicado_en` nulo, en orden de `id`.
-2. Las envía a Kafka y espera su confirmación.
-3. Las marca con `publicado_en` en una sola instrucción.
-
-Primero se envía y después se marca: una caída en el medio reenvía algunas (duplicados, que el consumidor descarta por `id_evento`), pero nunca pierde una. Capacidad: unos 10,000 eventos/s por partición, frente a 3,000–5,000 en el pico. Hay **un solo publicador activo por partición**, con lock de 10 s de vencimiento y uno en espera, para no desordenar los eventos de un usuario.
-
-*Descartado por ahora:* leer el registro de cambios de PostgreSQL (Debezium). Casi no tiene demora y no consulta la tabla, pero suma una pieza más que operar; los 5 s se cumplen sin ella. Se revisa si las consultas de la bandeja llegaran a pesar en la base.
+**Publicador (App 3):** un bucle por partición que, ~10 veces por segundo, lee hasta 1,000 filas sin publicar en orden de `id`, las envía a Kafka, espera su confirmación y las marca con `publicado_en`. Primero se envía y después se marca: una caída reenvía algunas (duplicados que se descartan por `id_evento`), pero nunca pierde una. Capacidad: ~10,000 eventos/s por partición. **Un solo publicador activo por partición** (lock de 10 s, uno en espera), para no desordenar los eventos de un usuario. *Descartado:* leer el registro de cambios de PostgreSQL (Debezium): casi sin demora, pero una pieza más que operar, y los 5 s se cumplen sin ella.
 
 ## 3. Esquema del catálogo
 
@@ -154,12 +149,12 @@ Primero se envía y después se marca: una caída en el medio reenvía algunas (
 
 ## 6. Fuente de verdad del saldo (pregunta 5)
 
-**La fuente de verdad son los movimientos.** La columna `saldo` es una copia que se actualiza en la misma transacción para no sumar en cada apuesta.
+**La fuente de verdad son los movimientos.** En las cuentas de usuario, la columna `saldo` es una copia que se actualiza en la misma transacción para no sumar en cada apuesta. Las cuentas de la casa no tienen copia: su saldo es siempre la suma.
 
 **Cómo se demuestra** (job diario, alerta ante cualquier diferencia):
 1. Cada transacción suma cero.
-2. Para cada cuenta, la suma de sus movimientos es igual a su `saldo`.
-3. El saldo de `APUESTAS_EN_JUEGO` es igual a la suma de los montos de las apuestas abiertas de la partición.
+2. Para cada cuenta de usuario, la suma de sus movimientos es igual a su `saldo`.
+3. La suma de los movimientos de `APUESTAS_EN_JUEGO` es igual a la suma de los montos de las apuestas abiertas de la partición.
 4. Los depósitos y retiros coinciden con los reportes del proveedor de pagos.
 5. Cada evento en S3 tiene su movimiento y viceversa.
 
@@ -208,7 +203,7 @@ Cada evento viaja con un sobre común y su contenido:
 - `id_evento`: único; sirve para descartar duplicados.
 - `secuencia`: crece de a uno por usuario (es la `version` de su cuenta, o el contador de sus apuestas); permite detectar huecos y desorden.
 - Montos en centavos, siempre con moneda.
-- Las perdedoras también generan un `ApuestaLiquidada` cada una: el cierre en tandas inserta sus eventos en la bandeja de salida en la misma transacción. Un único aviso por partido no alcanza: obligaría a cada equipo a guardar copia de las apuestas y repetir la regla de liquidación (anuladas, rechazadas, correcciones), regulatorio necesita el registro por apuesta emitido por el sistema del dinero, y rompería el orden por usuario. El resumen del partido sigue existiendo en `MercadoLiquidado`, para riesgo y analítica.
+- Cada perdedora genera su `ApuestaLiquidada`, insertado en la misma tanda. Un único aviso por partido obligaría a cada equipo a copiar las apuestas y repetir la regla de liquidación (anuladas, correcciones), no daría a regulatorio el registro por apuesta y rompería el orden por usuario. El resumen va en `MercadoLiquidado`.
 
 Los esquemas se publican como JSON Schema en un registro de esquemas (AWS Glue Schema Registry), que controla cada cambio en el despliegue (ver "Evolución de esquemas").
 
@@ -219,10 +214,10 @@ Los esquemas se publican como JSON Schema en un registro de esquemas (AWS Glue S
 | **Entrega al menos una vez** | Ningún evento se pierde. Puede llegar repetido: deben descartar por `id_evento` |
 | **Orden por clave** | Los eventos de un mismo usuario (o mercado) llegan en el orden en que ocurrieron. Entre usuarios distintos no hay orden |
 | **Solo hechos confirmados** | Un evento se publica después de confirmada la transacción que describe; nunca se publica algo que no ocurrió |
-| **Demora** | p99 menor a 5 s entre la transacción y la confirmación de Kafka (no incluye lo que tarda cada consumidor). Lo normal es 100–200 ms; en el pico de un partido grande, las tandas de perdedoras forman una fila de 2–3 s; ante fallas (cambio de servidor de Aurora, ~30 s) se atrasa pero no se pierde nada |
+| **Demora** | p99 < 5 s hasta la confirmación de Kafka. Normal: 100–200 ms; pico de perdedoras: 2–3 s; ante fallas (relevo de Aurora) se atrasa sin perder nada |
 | **Relectura** | Los tópicos conservan 7 días; la historia completa está en S3 durante 5 años |
 
-**Cómo se cumplen:** la bandeja de salida se guarda en la misma transacción que el cambio, y el publicador la envía en orden de `id` por partición (sección 2). La demora se mide como `publicado_en − creado_en`, y una alarma salta si la fila más vieja sin publicar supera los 5 s. No se baja a 1 s: el pico de perdedoras lo rompería en cada partido grande, salvo con más publicadores, que desordenarían los eventos de cada usuario.
+**Cómo se cumplen:** la bandeja de salida se guarda con el cambio y el publicador la envía en orden (sección 2). Una alarma salta si la fila más vieja sin publicar supera los 5 s. No se promete 1 s: el pico de perdedoras lo rompería, salvo con más publicadores, que desordenarían los eventos.
 
 ### Evolución de esquemas
 
@@ -234,4 +229,4 @@ Un solo tópico por tipo, sin versiones en paralelo. Todo cambio sigue **ampliar
 4. **Contraer:** vencido el plazo, se saca el campo viejo.
 5. El registro de esquemas verifica cada cambio en el despliegue: rechaza modificar un campo existente y solo permite sacar uno anunciado como obsoleto.
 
-*Descartado:* publicar `apuestas.v2` en paralelo con la versión anterior. Duplica cada aviso durante la migración y las dos copias podrían diferir por un error.
+*Descartado:* `apuestas.v2` en paralelo con la anterior: duplica cada aviso y las copias podrían diferir.

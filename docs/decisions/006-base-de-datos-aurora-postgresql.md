@@ -14,7 +14,7 @@ Cada apuesta o pago cambia en una sola transacción el saldo, el movimiento, la 
 
 ## Decisión
 - **Aurora PostgreSQL**, un clúster por cada una de las 4 particiones del ADR-001 (principal más respaldo).
-- **Relevo de unos 30 s**, frente a 60-120 s de RDS: más margen para el 99.95% (unos 5 min de caída al mes).
+- **Relevo de unos 30 s**, frente a 60-120 s de RDS: más margen para el 99.95% (unos 14 min de caída al mes).
 - **Los datos se guardan en 6 copias en 3 zonas**, en el almacenamiento y no en el respaldo: si cae el respaldo no hay riesgo de pérdida de datos.
 - **Compatible con PostgreSQL:** en local se usa la imagen normal de PostgreSQL en Docker, con transacciones, escrituras condicionales y `SKIP LOCKED`.
 

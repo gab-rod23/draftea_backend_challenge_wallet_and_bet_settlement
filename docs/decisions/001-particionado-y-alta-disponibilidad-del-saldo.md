@@ -3,12 +3,12 @@
 **Estado:** aceptada · **Supuesto relacionado:** C1
 
 ## Contexto
-El enunciado pide 99.95% de disponibilidad para colocar apuestas durante eventos en vivo y, a la vez, que el dinero nunca se pierda ni se pague dos veces. Medido solo en horas con partidos (unas 180 h/mes), el presupuesto de caída es de unos 5 minutos al mes. En el pico conviven unas 12 mil apuestas/s con liquidaciones de unas 8 mil apuestas/s.
+El enunciado pide 99.95% para apostar durante eventos en vivo y que el dinero nunca se pierda ni se pague dos veces. En horas con eventos (~480 h/mes, G11), el presupuesto de caída es de ~14 minutos al mes. En el pico conviven ~12 mil apuestas/s con liquidaciones de ~8 mil/s: es la **capacidad**, más que la disponibilidad, lo que descarta un solo servidor.
 
 ## Opciones consideradas
-1. **Un solo servidor con respaldo.** Lo más simple y barato, pero cada relevo (30 a 120 s) afecta al 100% de los usuarios, queda al límite en el pico y no tiene forma de crecer.
-2. **Proxy que escribe en dos bases y confirma cuando ambas responden.** Cada base decide por su cuenta: con dos apuestas concurrentes que superan el saldo, una base puede aceptar A y la otra B. Además basta que caiga una para que nadie pueda apostar.
-3. **Espejo con vuelta al principal original aplicando una cola de cambios.** Obliga a fusionar dos bases que pudieron divergir: decidir qué saldo es el correcto.
+1. **Un solo servidor con respaldo.** Simple y barato, pero al límite en el pico y sin forma de crecer; cada relevo afecta al 100%.
+2. **Proxy que escribe en dos bases.** Cada base decide por su cuenta: con dos apuestas que juntas superan el saldo, una puede aceptar A y la otra B. Y si cae una, nadie apuesta.
+3. **Espejo que vuelve al principal original con una cola de cambios.** Obliga a fusionar bases que pudieron divergir.
 4. **N particiones, cada una con principal que decide y respaldo con copia síncrona.** Elegida.
 
 ## Decisión
@@ -16,7 +16,7 @@ El enunciado pide 99.95% de disponibilidad para colocar apuestas durante eventos
 - Cada partición es un clúster de **Aurora PostgreSQL** con un **principal** y un **respaldo**: no se confirma al usuario hasta que el dato está guardado en al menos 4 de 6 copias repartidas en 3 zonas. Relevo automático en unos 30 s.
 - **Si cae el principal**, el respaldo pasa a ser principal para siempre. El viejo se **concilia** (las diferencias se reportan para revisión humana, nunca se mezclan) y se reconstruye como respaldo.
 - **Si cae el respaldo**, el principal sigue solo, con alerta. Con Aurora no hay riesgo de pérdida de datos en ese lapso, porque las copias viven en el almacenamiento y no en el respaldo.
-- **Una cuenta de la casa por partición** ("apuestas en juego", "resultado"): cada apuesta se anota completa dentro de un solo servidor. Los totales se suman aparte para reportes.
+- **Cuentas de la casa en cada partición:** cada apuesta se anota completa en un solo servidor. Su saldo se calcula sumando movimientos, no se actualiza en cada apuesta (sería una fila por la que todas harían fila).
 - Si no se puede confirmar el saldo, la apuesta se rechaza (*fail closed*).
 - **Mudar a un usuario** de partición (crecimiento, carga despareja, achicar, exigencias de otro país) es un procedimiento planificado: se lo congela unos segundos, se copian saldo e historial y se cambia su fila.
 
