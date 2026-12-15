@@ -61,7 +61,12 @@ Corren en cada PR. Si uno falla, GitHub no deja mezclar.
 | Cobertura | Al menos **80%** de líneas cubiertas, sumando unitarios e integración (sin contar `cmd/` ni código generado) | `go test -coverprofile` |
 | Contratos | Eventos que solo amplían; migraciones que se aplican sobre una base vacía | Control de esquemas (S2.5.2) + migraciones desde cero |
 
-**Protección de la rama principal:** todos los checks en verde, al menos una aprobación humana (dos en `billetera`, `liquidacion`, `correcciones` y migraciones) y nadie mezcla directo, ni siquiera un administrador.
+**Protección de la rama principal (`main`)**, sin excepciones, ni siquiera para administradores:
+- Nadie hace push directo: todo cambio entra por un PR desde otra rama.
+- Para mezclar hacen falta todos los checks en verde y aprobaciones de **miembros del equipo distintos del autor**: una en general, dos en `billetera`, `liquidacion`, `correcciones` y migraciones. Los responsables de cada módulo se definen en `CODEOWNERS`.
+- Un commit nuevo en el PR anula las aprobaciones anteriores.
+- La rama tiene que estar al día con `main` antes de mezclar.
+- No se permite reescribir la historia (`push --force`) ni borrar `main`.
 
 La cobertura es un piso, no la meta: lo que hay que probar lo dicen los criterios de aceptación. Un test que pasa por el código sin verificar el resultado no cuenta como cubierto en la revisión. La prueba de carga no corre en cada PR: corre a mano antes de cada versión que toque el camino del dinero (H4.1). El despliegue (CD) queda fuera de alcance, con la infraestructura de AWS.
 
