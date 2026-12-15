@@ -1,6 +1,6 @@
 # Draftea: billetera y liquidación de apuestas
 
-Diseño de la billetera y la liquidación de apuestas de una casa de apuestas en México: 3 millones de usuarios, picos de 12 mil apuestas/s y dinero que nunca se pierde ni se paga dos veces. Es un diseño, sin código; la capacidad queda por verificar con una prueba de carga. Mapa: [supuestos](docs/assumptions.md) · [arquitectura](docs/architecture.md) · [datos y eventos](docs/data-and-events.md) · [operación](docs/operations.md) · [ADRs](docs/decisions/README.md) · [specs](specs/README.md) · [uso de IA](ai/notes.md).
+Diseño de la billetera y la liquidación de apuestas de una casa de apuestas en México: 3 millones de usuarios, picos de 12 mil apuestas/s y dinero que nunca se pierde ni se paga dos veces. Es un diseño, sin código; la capacidad queda por verificar con una prueba de carga. Mapa: [supuestos](docs/assumptions.md) · [arquitectura](docs/architecture.md) · [datos y eventos](docs/data-and-events.md) · [operación](docs/operations.md) · [ADRs](docs/decisions/README.md) · [specs](specs/README.md) · [uso de IA](ai/notes.md) · [transcripciones](ai/transcripts/).
 
 **Enfoque**  
 El dinero manda sobre la disponibilidad: ante la duda, se rechaza. Cada usuario vive en una partición: cada operación de dinero es una transacción local. Reintentos, duplicados y caídas a mitad de camino se vuelven inofensivos con claves de idempotencia guardadas junto al movimiento.

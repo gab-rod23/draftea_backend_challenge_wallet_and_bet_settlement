@@ -31,7 +31,7 @@ Solo se insertan. Ningún usuario de la base tiene permiso para modificarlos o b
 | `transaccion_id` | UUID | Agrupa los asientos de una operación; suman cero |
 | `cuenta_id` | UUID | |
 | `monto` | BIGINT | Positivo entra, negativo sale |
-| `tipo` | texto | `DEPOSITO`, `APUESTA`, `PAGO`, `DEVOLUCION`, `CIERRE_PERDEDORAS`, `REVERSA`, `RETIRO`, `CONTRACARGO` |
+| `tipo` | texto | `DEPOSITO`, `APUESTA`, `PAGO`, `DEVOLUCION`, `CIERRE_PERDEDORAS`, `CORRECCION`, `RETIRO`, `CONTRACARGO` |
 | `referencia` | texto | Id de apuesta, de confirmación de pago o de tanda (`mercado:versión:tanda`) |
 | `id_proveedor` | texto, nulo | En depósitos: id de confirmación del proveedor, **único para siempre** |
 | `retirable_desde` | timestamp, nulo | En pagos de apuestas: ahora + N minutos (ADR-003) |
@@ -49,7 +49,7 @@ Ejemplo, Juan apuesta $100: transacción T1 con dos asientos, cuenta de Juan −
 | `monto`, `moneda` | BIGINT, texto | |
 | `estado` | texto | Ver estados abajo |
 | `version_resultado` | BIGINT, nulo | Versión que la cerró; sirve para correcciones |
-| `pagado` | BIGINT | Lo acreditado hasta ahora; facilita reversas y auditoría |
+| `pagado` | BIGINT | Lo acreditado hasta ahora; de acá sale la diferencia que mueve una corrección |
 | `vence_en` | timestamp, nulo | Fin del plazo de confirmación o de revisión en vivo |
 | `lock_hasta` | timestamp, nulo | Lock con vencimiento del orquestador (ADR-004) |
 
