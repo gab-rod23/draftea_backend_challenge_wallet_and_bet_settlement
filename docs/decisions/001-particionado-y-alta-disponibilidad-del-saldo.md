@@ -13,7 +13,7 @@ Se pide 99.95% para apostar en vivo (~14 min/mes de caída, G11) y que el dinero
 
 **Decisión**  
 - **4 particiones.** Cada usuario recibe una al azar y queda en una **tabla de asignación**, copiada en memoria en cada instancia.
-- Cada partición es un clúster **Aurora PostgreSQL**: se confirma cuando el dato está en 4 de 6 copias en 3 zonas; relevo automático en ~30 s. El viejo principal se concilia (diferencias a revisión humana, nunca se mezclan).
+- Cada partición es un clúster **Aurora PostgreSQL**: se confirma cuando el dato está en 4 de 6 copias en 3 zonas; relevo automático en ~30 s.
 - **Cuentas de la casa en cada partición:** cada apuesta se anota en un solo servidor; su saldo se calcula sumando movimientos.
 - Si no se puede confirmar el saldo, se rechaza (*fail closed*).
 - **Mudar a un usuario** es planificado: congelarlo unos segundos, copiar y cambiar su fila.
@@ -21,9 +21,8 @@ Se pide 99.95% para apostar en vivo (~14 min/mes de caída, G11) y que el dinero
 **Qué sacrificamos**  
 - **Costo:** 8 instancias en lugar de 2.
 - Cada relevo deja sin apostar al **25%** durante ~30 s.
-- **Caída de una región:** riesgo aceptado; otra región síncrona suma latencia y duplica el costo.
+- **Caída de una región:** riesgo aceptado (otra región síncrona duplica el costo).
 
 **Qué nos haría cambiar de opinión**  
 - Una prueba de carga en la que un servidor no aguante su cuarta parte del pico: 8 particiones.
 - Que el segundo país exija residencia de datos: particiones propias.
-- Un requisito ante la caída de una región.
