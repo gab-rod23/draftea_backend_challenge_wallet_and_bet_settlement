@@ -1,32 +1,29 @@
 # ADR-001: Particionado y alta disponibilidad del saldo
 
-**Estado:** aceptada · **Supuesto relacionado:** C1
+**Estado:** aceptada · **Supuesto:** C1
 
 ## Contexto
-El enunciado pide 99.95% para apostar durante eventos en vivo y que el dinero nunca se pierda ni se pague dos veces. En horas con eventos (~480 h/mes, G11), el presupuesto de caída es de ~14 minutos al mes. En el pico conviven ~12 mil apuestas/s con liquidaciones de ~8 mil/s: es la **capacidad**, más que la disponibilidad, lo que descarta un solo servidor.
+Se pide 99.95% para apostar en vivo (~14 min/mes de caída, G11) y que el dinero nunca se pierda ni se pague dos veces. En el pico conviven ~12 mil apuestas/s con liquidaciones de ~8 mil/s: la **capacidad** descarta un solo servidor.
 
 ## Opciones consideradas
-1. **Un solo servidor con respaldo.** Simple y barato, pero al límite en el pico y sin forma de crecer; cada relevo afecta al 100%.
-2. **Proxy que escribe en dos bases.** Cada base decide por su cuenta: con dos apuestas que juntas superan el saldo, una puede aceptar A y la otra B. Y si cae una, nadie apuesta.
-3. **Espejo que vuelve al principal original con una cola de cambios.** Obliga a fusionar bases que pudieron divergir.
-4. **N particiones, cada una con principal que decide y respaldo con copia síncrona.** Elegida.
+1. **Un servidor con respaldo:** simple, pero al límite en el pico y sin forma de crecer.
+2. **Proxy que escribe en dos bases:** cada una decide sola; con dos apuestas que juntas superan el saldo, una puede aceptar A y la otra B.
+3. **Espejo que vuelve al principal original:** obliga a fusionar bases que divergieron.
+4. **N particiones con principal y respaldo síncrono.** Elegida.
 
 ## Decisión
-- **4 particiones.** Cada usuario recibe una al azar al registrarse y queda en una **tabla de asignación**, de la que cada instancia guarda una copia en memoria.
-- Cada partición es un clúster de **Aurora PostgreSQL** con un **principal** y un **respaldo**: no se confirma al usuario hasta que el dato está guardado en al menos 4 de 6 copias repartidas en 3 zonas. Relevo automático en unos 30 s.
-- **Si cae el principal**, el respaldo pasa a ser principal para siempre. El viejo se **concilia** (las diferencias se reportan para revisión humana, nunca se mezclan) y se reconstruye como respaldo.
-- **Si cae el respaldo**, el principal sigue solo, con alerta. Con Aurora no hay riesgo de pérdida de datos en ese lapso, porque las copias viven en el almacenamiento y no en el respaldo.
-- **Cuentas de la casa en cada partición:** cada apuesta se anota completa en un solo servidor. Su saldo se calcula sumando movimientos, no se actualiza en cada apuesta (sería una fila por la que todas harían fila).
-- Si no se puede confirmar el saldo, la apuesta se rechaza (*fail closed*).
-- **Mudar a un usuario** de partición (crecimiento, carga despareja, achicar, exigencias de otro país) es un procedimiento planificado: se lo congela unos segundos, se copian saldo e historial y se cambia su fila.
+- **4 particiones.** Cada usuario recibe una al azar y queda en una **tabla de asignación**, copiada en memoria en cada instancia.
+- Cada partición es un clúster **Aurora PostgreSQL**: se confirma cuando el dato está en 4 de 6 copias en 3 zonas; relevo automático en ~30 s. El viejo principal se concilia (diferencias a revisión humana, nunca se mezclan).
+- **Cuentas de la casa en cada partición:** cada apuesta se anota en un solo servidor; su saldo se calcula sumando movimientos.
+- Si no se puede confirmar el saldo, se rechaza (*fail closed*).
+- **Mudar a un usuario** es planificado: congelarlo unos segundos, copiar y cambiar su fila.
 
 ## Qué sacrificamos
-- **Costo:** 8 instancias de base de datos en lugar de 2, y Aurora cuesta más que RDS PostgreSQL.
-- Cada relevo deja sin apostar al **25%** de los usuarios durante unos 30 s.
-- Los totales de la casa requieren sumar 4 cuentas.
-- **Caída de una región entera:** riesgo aceptado. Otra región con copia síncrona agrega latencia, duplica el costo y es difícil de operar para 6 personas.
+- **Costo:** 8 instancias en lugar de 2.
+- Cada relevo deja sin apostar al **25%** durante ~30 s.
+- **Caída de una región:** riesgo aceptado; otra región síncrona suma latencia y duplica el costo.
 
 ## Qué nos haría cambiar de opinión
-- Una prueba de carga que muestre que un servidor no aguanta su cuarta parte del pico: subir a 8 particiones.
-- Que el segundo país exija que los datos residan en su territorio: particiones dedicadas por país.
-- Un requisito de disponibilidad ante la caída de una región.
+- Una prueba de carga en la que un servidor no aguante su cuarta parte del pico: 8 particiones.
+- Que el segundo país exija residencia de datos: particiones propias.
+- Un requisito ante la caída de una región.

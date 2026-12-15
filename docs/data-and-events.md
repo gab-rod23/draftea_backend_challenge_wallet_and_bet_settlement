@@ -30,7 +30,16 @@ Qué se guarda, dónde y qué reciben los otros equipos. Primero las respuestas 
 
 **Quién usa qué:** notificaciones y bonos, `apuestas` y `billetera`; riesgo, `apuestas`; analítica y regulatorio, los tres. Los tópicos internos (cuotas, resultados, comandos) no son un contrato y pueden cambiar sin aviso.
 
-**Formato:** un sobre común con `id_evento` (único, para descartar duplicados), `secuencia` (crece de a uno por usuario: permite detectar huecos y desorden) y montos en centavos con su moneda. JSON Schema en AWS Glue Schema Registry.
+**Esquema:** JSON Schema en AWS Glue Schema Registry, con un sobre común ([contrato completo](../specs/contrato-de-eventos.md)):
+
+```json
+{ "id_evento": "8b1c…", "tipo": "ApuestaLiquidada", "version_esquema": 1,
+  "ocurrido_en": "2026-12-13T21:04:05Z", "clave": "usuario-123", "secuencia": 4182,
+  "contenido": { "apuesta_id": "a-77…", "resultado": "GANADA",
+                 "monto": 10000, "pagado": 20000, "moneda": "MXN" } }
+```
+
+`id_evento` sirve para descartar duplicados; `secuencia` crece de a uno por usuario y permite detectar huecos y desorden; montos en centavos con su moneda.
 
 **Un evento por apuesta, también las perdedoras:** el cierre en tandas inserta sus eventos en la misma transacción. Un único aviso por partido obligaría a cada equipo a copiar las apuestas y repetir la regla de liquidación, no daría a regulatorio el registro por apuesta y rompería el orden por usuario. El resumen va en `MercadoLiquidado`.
 
@@ -70,7 +79,18 @@ Un solo tópico por tipo, sin versiones en paralelo. Todo cambio sigue **ampliar
 
 **Montos** en centavos enteros con su moneda; **cuotas** con 4 decimales implícitos (2.15 → 21500); el pago se redondea hacia abajo.
 
-**Claves de idempotencia:** se guardan en la misma transacción que el cambio y se conservan **15 días**, que cubren reintentos (minutos) y correcciones (24 h hábiles, ~4 días corridos). En depósitos, además, el id de confirmación del proveedor es único para siempre: una confirmación repetida meses después tampoco acredita dos veces.
+**Esquema de cada partición** (columnas completas en [specs](../specs/esquema-de-datos.md)):
+
+| Tabla | Clave y columnas principales |
+|---|---|
+| `cuentas` | `id`; única (`usuario_id`, `moneda`); `tipo`, `saldo` y `version` (nulos en la casa) |
+| `movimientos` | `id`; `transaccion_id`, `cuenta_id`, `monto` ± en centavos, `tipo`, `referencia`; solo inserción |
+| `apuestas` | `id`; `usuario_id`, `mercado_id`, `seleccion`, `cuota`, `monto`, `estado`, `version_resultado`, `lock_hasta` |
+| `correcciones` | `apuesta_id`, versiones y estados anterior y nuevo, `monto_movido` |
+| `claves_idempotencia` | `clave` (PK), `respuesta` guardada |
+| `bandeja_salida` | `id` secuencial, `clave`, `contenido`, `publicado_en` |
+
+**Claves de idempotencia:** `apuesta:{usuario}:{código de la app}`, `deposito:{id del proveedor}`, `liquidacion:{apuesta}:{versión}:{tipo}` y `correccion:{apuesta}:{versión anterior}:{versión nueva}`. Se guardan en la misma transacción que el cambio y se conservan **15 días**, que cubren reintentos (minutos) y correcciones (24 h hábiles, ~4 días corridos). En depósitos, además, el id de confirmación del proveedor es único para siempre: una confirmación repetida meses después tampoco acredita dos veces.
 
 **Estados de la apuesta:** pendiente de confirmación, en revisión, aceptada, rechazada, pagada, perdida y devuelta. Una corrección salta de un estado final a otro y queda registrada en la tabla de correcciones; nunca vuelve a un estado abierto.
 
