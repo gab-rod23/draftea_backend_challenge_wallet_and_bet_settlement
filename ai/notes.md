@@ -9,6 +9,7 @@ El detalle de cada discusión está en las transcripciones y en los ADRs.
 - **Supuestos cómodos:** asumió que no había espera en vivo, lo que hacía trivial el p99 de 400 ms ([ADR-002](../docs/decisions/002-cambio-de-cuota-y-aceptacion-en-vivo.md)).
 - **Afirmaciones a la ligera:** dijo que Kafka era más caro que SQS; contra SQS + SNS y con nuestro volumen, probablemente no ([ADR-007](../docs/decisions/007-mensajeria-kafka.md)). Descartó DynamoDB sin analizarla.
 - **Sobrediseño:** preparar el modelo para combinadas y bonos, que el enunciado no pide ([ADR-005](../docs/decisions/005-alcance-apuestas-simples-y-bonos-fuera.md)).
+- **Extensión mal medida:** dio los documentos por "cerca del límite" contando 500 palabras por página; renderizados en GitHub ocupan entre 1.5 y 1.9 veces más.
 - **Supuesto mal planteado:** asumió un sistema nuevo; con 3 millones de usuarios, se reemplaza una billetera existente (G12).
 
 ## Qué corregimos y por qué

@@ -108,34 +108,30 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant RS as Proveedor de resultados
-    participant L as App 2: entrada de resultados
+    participant L as App 2: entrada
     participant C as Catálogo
-    participant O as App 2: orquestador (varias instancias)
-    participant P as Particiones (4)
-    participant K as Kafka: comandos de pago
+    participant O as App 2: orquestador
+    participant K as Kafka
     participant B as App 1: billetera
+    participant P as Particiones (4)
     RS->>L: resultado (id de mensaje, mercado, timestamp)
-    L->>C: ¿id ya visto? ¿versión más nueva que la vigente?
-    alt duplicado o versión vieja
+    alt id ya visto o versión vieja
         L-->>RS: OK, se descarta
     else versión nueva
-        L->>C: transacción: guardar resultado vigente, mercado PAGO_EN_PROCESO,<br/>aviso ResultadoRecibido en bandeja de salida
-        L-->>RS: OK
+        L->>C: resultado vigente, PAGO_EN_PROCESO<br/>y aviso ResultadoRecibido, en una transacción
     end
-    C->>K: ResultadoRecibido (publicado desde la bandeja de salida)
-    K->>O: arranca la liquidación del mercado (menos de 1 s)
+    C->>O: ResultadoRecibido vía Kafka (menos de 1 s)
     par ganadoras y anuladas
-        loop hasta que no queden pendientes
-            O->>P: tomar un lote de ganadoras y anuladas<br/>(lock no bloqueante con vencimiento)
-            O->>K: un comando por apuesta: pagar o devolver<br/>(clave: apuesta + versión + tipo)
+        loop lotes con lock de 60 s
+            O->>K: un comando por apuesta (clave: apuesta + versión + tipo)
             K->>B: comando
-            B->>P: transacción: ¿clave ya aplicada? si no: movimiento<br/>"apuestas en juego" → usuario (ganancia o monto apostado),<br/>apuesta PAGADA o DEVUELTA, clave, evento en bandeja de salida
+            B->>P: si la clave no existe: pago o devolución,<br/>estado, clave y evento en una transacción
         end
     and perdedoras
-        O->>K: un comando por partición: cerrar perdedoras del mercado
+        O->>K: un comando por partición
         K->>B: comando
-        loop tandas de 5,000 hasta que no queden
-            B->>P: una transacción, consultas sobre el conjunto (no apuesta por apuesta):<br/>5,000 abiertas que no ganaron y no están anuladas → PERDIDA,<br/>SUM de sus montos, un movimiento "apuestas en juego" → "resultado de la casa",<br/>5,000 eventos en bandeja de salida
+        loop tandas de 5,000
+            B->>P: PERDIDA, SUM a un asiento de la casa<br/>y eventos, en una transacción
         end
     end
     O->>C: mercado PAGADO
@@ -219,31 +215,23 @@ Cada módulo se divide en tres capas:
 
 ### Patrones usados
 
-| Patrón | Dónde | Para qué |
-|---|---|---|
-| Puertos y adaptadores (hexagonal) | Todos | Probar reglas sin infraestructura |
-| Partida doble | `billetera` | Cada peso sale de una cuenta y entra en otra |
-| Saldo de la casa calculado | `billetera` | Ninguna fila compartida se actualiza en cada apuesta |
-| Particionado con tabla de asignación | `particiones` | Repartir usuarios y poder mudarlos (ADR-001) |
-| Bandeja de salida (*outbox*) | `billetera`, `eventos` | Movimiento y evento se guardan juntos o ninguno |
-| Consumidor idempotente | `billetera` | Cada comando se aplica una vez (ADR-004) |
-| Máquina de estados | `apuestas`, `liquidacion` | Solo transiciones válidas |
-| Cola de trabajo con `SKIP LOCKED` y vencimiento | `liquidacion` | Varias instancias liquidan sin pisarse |
-| Procesamiento por tandas | `billetera` | Cerrar perdedoras con una suma por tanda |
-| Reintentos con espera creciente | `billetera`, `eventos` | Superar fallas pasajeras (por ejemplo, un relevo de Aurora) |
-| Cola de mensajes fallidos (DLQ) | `billetera` | Un pago que siempre falla va a revisión sin frenar a los demás |
-| Ampliar y después contraer | Eventos y tablas | Cambiar esquemas sin romper a nadie |
-| Modelo de lectura separado | `eventos` → Redis | Mostrar saldo sin cargar las particiones (G5) |
+- **Puertos y adaptadores (hexagonal):** probar reglas sin infraestructura.
+- **Partida doble** y **saldo de la casa calculado** (`billetera`): cada peso sale de una cuenta y entra en otra, sin una fila compartida que se actualice en cada apuesta.
+- **Particionado con tabla de asignación** (`particiones`): repartir usuarios y poder mudarlos (ADR-001).
+- **Bandeja de salida** (*outbox*): movimiento y evento se guardan juntos o ninguno.
+- **Consumidor idempotente** (`billetera`): cada comando se aplica una vez (ADR-004).
+- **Máquina de estados** (`apuestas`, `liquidacion`): solo transiciones válidas.
+- **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`liquidacion`): varias instancias sin pisarse.
+- **Procesamiento por tandas** (`billetera`): cerrar perdedoras con una suma por tanda.
+- **Reintentos con espera creciente** y **cola de mensajes fallidos (DLQ)**: superar fallas pasajeras; un pago que siempre falla va a revisión sin frenar a los demás.
+- **Ampliar y después contraer:** cambiar esquemas de eventos y tablas sin romper a nadie.
+- **Modelo de lectura separado** (Redis): mostrar saldo sin cargar las particiones (G5).
 
 ### Patrones considerados y descartados
 
-| Patrón | Por qué no |
-|---|---|
-| Un microservicio por módulo | Ocho piezas para 6 personas y un salto de red en cada apuesta (ADR-008) |
-| *Event sourcing* | Los movimientos ya explican cada saldo; reconstruirlo en cada apuesta es caro |
-| CQRS completo | Solo el saldo para mostrar necesita un modelo aparte |
-| Motor de flujos (Temporal) | Otra plataforma que operar; los estados en la base alcanzan |
-| Transacciones distribuidas | El problema del proxy de dos bases (ADR-001) |
-| Captura de cambios (Debezium) para la bandeja | Una pieza más; consultarla cumple los 5 s. Sí se usaría para sincronizar desde la billetera actual, si su base lo permite (G12) |
-| Versiones de eventos en paralelo | Duplica los avisos; ampliar y contraer alcanza |
-| Un comando por apuesta perdedora | Cientos de miles de mensajes que solo cambian un estado |
+- **Un microservicio por módulo:** ocho piezas para 6 personas y un salto de red en cada apuesta (ADR-008).
+- ***Event sourcing*:** los movimientos ya explican cada saldo; reconstruirlo en cada apuesta es caro. **CQRS completo:** solo el saldo para mostrar necesita un modelo aparte.
+- **Motor de flujos (Temporal):** otra plataforma; los estados en la base alcanzan.
+- **Transacciones distribuidas:** el problema del proxy de dos bases (ADR-001).
+- **Captura de cambios (Debezium) para la bandeja:** una pieza más; consultarla cumple los 5 s. Sí sirve para sincronizar desde la billetera actual, si su base lo permite (G12).
+- **Versiones de eventos en paralelo:** duplica los avisos. **Un comando por perdedora:** cientos de miles de mensajes que solo cambian un estado.
