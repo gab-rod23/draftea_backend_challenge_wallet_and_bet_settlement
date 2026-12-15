@@ -99,7 +99,7 @@
 
 **Subtareas**
 - **S2.7.1 Comando de pago en la billetera.** Clave `liquidacion:{apuesta}:{versión}:{tipo}`; movimiento "apuestas en juego" → usuario, `retirable_desde`, estado `PAGADA` o `DEVUELTA`, evento `ApuestaLiquidada`. *Hecho cuando:* criterio 1.
-- **S2.7.2 Orquestador por lotes.** Arranca con `ResultadoRecibido`; lotes de 500 con `SKIP LOCKED` y lock de 60 s; un comando por apuesta con clave de Kafka = usuario. *Hecho cuando:* criterio 2. *Aviso:* la App 2 nunca escribe saldos, solo envía comandos.
+- **S2.7.2 Orquestador por lotes.** Arranca con `ResultadoRecibido`; lotes de 500 (configurable; lo ajusta H4.1) con `SKIP LOCKED` y lock de 60 s; un comando por apuesta con clave de Kafka = usuario. *Hecho cuando:* criterio 2. *Aviso:* la App 2 nunca escribe saldos, solo envía comandos.
 - **S2.7.3 Recuperación y fallidos.** 5 reintentos con espera creciente y después cola de fallidos con alerta; job cada 1 minuto para mercados sin avance; cierre del mercado. *Hecho cuando:* criterios 3 y 4.
 
 ## H2.8 · Cierre de perdedoras por tandas

@@ -55,7 +55,7 @@
 **Criterios de aceptación**
 1. Con datos sanos, las cinco verificaciones dan cero.
 2. Romper los datos a propósito (un `saldo`, una apuesta abierta sin su reserva, un depósito que el proveedor no reporta, un evento archivado sin su movimiento) se detecta, y el reporte dice cuál y dónde.
-3. Corre sobre una partición con 10 millones de movimientos en local en menos de 10 minutos, usando la réplica.
+3. Corre sobre una partición con 10 millones de movimientos (más de 3 días de una partición) en menos de 10 minutos, usando la réplica. En local es una referencia; el número real se confirma en H4.1.
 
 **Subtareas**
 - **S3.4.1 Apuestas en juego.** Verificación 3: la suma de "apuestas en juego" es igual a la suma de los montos de las apuestas abiertas (definición en las reglas). *Hecho cuando:* criterios 1 y 2 para esta verificación.
