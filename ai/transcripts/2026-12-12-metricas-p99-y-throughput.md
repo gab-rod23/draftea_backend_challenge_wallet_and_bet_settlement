@@ -1,4 +1,4 @@
-# Consulta aparte: mÃ©tricas de rendimiento, P99 y throughput (12/12)
+# Consulta aparte: métricas de rendimiento, P99 y throughput (12/12)
 
 Versión legible generada automáticamente desde el export de la app (`2026-12-12-metricas-p99-y-throughput.zip` es el original completo). Incluye los mensajes del usuario y las respuestas de Claude; las llamadas a herramientas aparecen como una línea con 🔧 y su resultado está solo en el zip. El razonamiento interno no se incluye. Único cambio respecto del original: el email del usuario reemplazado por `[email omitido]`. Horas en UTC.
 

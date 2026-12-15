@@ -1,4 +1,4 @@
-# SesiÃ³n principal (12/12 â 16/12): traducciÃ³n, supuestos, diseÃ±o, documentos y specs
+# Sesión principal (12/12 → 16/12): traducción, supuestos, diseño, documentos y specs
 
 Versión legible generada automáticamente desde el export de la app (`2026-12-12-sesion-principal.zip` es el original completo). Incluye los mensajes del usuario y las respuestas de Claude; las llamadas a herramientas aparecen como una línea con 🔧 y su resultado está solo en el zip. El razonamiento interno no se incluye. Único cambio respecto del original: el email del usuario reemplazado por `[email omitido]`. Horas en UTC.
 
