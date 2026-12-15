@@ -163,13 +163,7 @@ sequenceDiagram
     O2->>P: no quedan pendientes: mercado PAGADO
 ```
 
-**Qué garantiza que nadie cobre dos veces:** la clave de idempotencia se guarda en la misma transacción que el movimiento de dinero. Si un comando se envía dos veces, o Kafka lo entrega dos veces, la segunda vez la billetera encuentra la clave y no hace nada.
-
-**Cuánto se atrasa:** el lock vence en 60 s y el job revisa cada minuto: en el peor caso, la liquidación se retoma unos 2 minutos después de la caída, dentro del límite de 5 minutos para el 100%.
-
-**Por qué 60 s:** el lock debe ser **mucho más largo** que un lote (1–2 s), para que una instancia lenta pero viva no lo pierda, y **lo bastante corto** para recuperar dentro de los 5 minutos. 60 s es ~30 veces un lote y deja ~2 minutos de recuperación en el peor caso.
-
-**Otras fallas** (caída de una partición, de Kafka, de Redis, de un proveedor) están en [operations.md](operations.md).
+**Nadie cobra dos veces:** la clave de idempotencia se guarda en la misma transacción que el pago; un comando repetido encuentra la clave y no hace nada. **Atraso:** en el peor caso, ~2 minutos (lock de 60 s más el job de cada minuto), dentro de los 5 del 100%. **Por qué 60 s:** ~30 veces lo que tarda un lote, para que una instancia lenta pero viva no lo pierda, y lo bastante corto para recuperar a tiempo. Otras fallas, en [operations.md](operations.md).
 
 ## 6. Organización del código
 
@@ -200,10 +194,7 @@ Cada módulo se divide en tres capas:
 | `aplicacion/` | Casos de uso: "colocar apuesta", "aplicar comando de pago" | `dominio` y las interfaces (puertos) que declara |
 | `adaptadores/` | HTTP, PostgreSQL, Kafka, Redis | `aplicacion`; implementan los puertos |
 
-**Reglas que se verifican en cada compilación** (con un linter de dependencias):
-- Un módulo no importa el interior de otro; solo su interfaz pública.
-- `dominio` no importa nada de infraestructura.
-- Solo `billetera` escribe en las tablas de saldos y movimientos.
+**Reglas verificadas en cada compilación** (linter de dependencias): un módulo solo importa la interfaz pública de otro, `dominio` no importa infraestructura y solo `billetera` escribe saldos y movimientos.
 
 **Por qué esta estructura:** lo más riesgoso son las reglas de dinero; en `dominio`, sin base ni red, se prueban a fondo y rápido. Y como los módulos ya tienen fronteras, separar uno es mover un `cmd/` (ADR-008).
 
