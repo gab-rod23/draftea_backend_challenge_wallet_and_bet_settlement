@@ -1,9 +1,9 @@
 # Draftea: billetera y liquidación de apuestas
 
-Diseño de la billetera y la liquidación de apuestas de una casa de apuestas en México: 3 millones de usuarios, picos de 12 mil apuestas/s y dinero que nunca se pierde ni se paga dos veces. Diseño más una [prueba de código](src/README.md) del saldo; la capacidad, con prueba de carga. Mapa: [supuestos](docs/assumptions.md) · [arquitectura](docs/architecture.md) · [datos y eventos](docs/data-and-events.md) · [operación](docs/operations.md) · [ADRs](docs/decisions/README.md) · [specs](specs/README.md) · [uso de IA](ai/notes.md) · [transcripciones](ai/transcripts/).
+Billetera y liquidación de apuestas de una casa de apuestas en México: 3 millones de usuarios, picos de 12 mil apuestas/s y dinero que nunca se pierde ni se paga dos veces. Diseño más una [prueba de código](src/README.md) del saldo; la capacidad, con prueba de carga. Mapa: [supuestos](docs/assumptions.md) · [arquitectura](docs/architecture.md) · [datos y eventos](docs/data-and-events.md) · [operación](docs/operations.md) · [ADRs](docs/decisions/README.md) · [specs](specs/README.md) · [uso de IA](ai/notes.md) · [transcripciones](ai/transcripts/).
 
 **Enfoque**  
-El dinero manda sobre la disponibilidad: ante la duda, se rechaza. Cada usuario vive en una partición: cada operación de dinero es una transacción local. Reintentos, duplicados y caídas a mitad de camino se vuelven inofensivos con claves de idempotencia guardadas junto al movimiento.
+El dinero manda sobre la disponibilidad: ante la duda, se rechaza. Cada usuario vive en una partición: cada operación de dinero es una transacción local. Reintentos, duplicados y caídas a mitad de camino se vuelven inofensivos con claves de idempotencia.
 
 **Las 5 decisiones que más importan**  
 1. **4 particiones de Aurora PostgreSQL por usuario**, con copia síncrona y relevo en ~30 s: una falla afecta al 25% ([ADR-001](docs/decisions/001-particionado-y-alta-disponibilidad-del-saldo.md), [006](docs/decisions/006-base-de-datos-aurora-postgresql.md)).
