@@ -1,0 +1,30 @@
+# Entorno local de la prueba: PostgreSQL 16 y la imagen oficial de Go.
+# No hace falta instalar Go: las pruebas corren dentro del contenedor.
+#   docker compose run --rm pruebas
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: solo-local   # base descartable, solo para pruebas
+      POSTGRES_DB: billetera
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d billetera"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  pruebas:
+    image: golang:1.25
+    working_dir: /src
+    volumes:
+      - ./:/src
+      - cache-go:/go/pkg/mod
+    environment:
+      DATABASE_URL: postgres://postgres:solo-local@db:5432/billetera?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    command: go test -race -count=1 -cover ./...
+
+volumes:
+  cache-go:

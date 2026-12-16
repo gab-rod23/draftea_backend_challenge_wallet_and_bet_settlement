@@ -49,7 +49,7 @@
 **Subtareas**
 - **S1.3.1 Dominio.** `Asiento`, `Transaccion` (valida que sume cero), saldo disponible y saldo retirable, como tablas de casos sin base. *Hecho cuando:* criterio 1.
 - **S1.3.2 Tablas y permisos.** `cuentas`, `movimientos`, `claves_idempotencia` en cada partición, con los permisos del criterio 4. *Hecho cuando:* criterio 4.
-- **S1.3.3 Caso de uso `Aplicar`.** En una transacción: verifica la clave, bloquea la cuenta del usuario (`SELECT … FOR UPDATE`), valida saldo, inserta asientos, actualiza `saldo` y `version`, guarda clave, respuesta y eventos en la bandeja. *Hecho cuando:* criterios 2, 3 y 5. *Aviso:* escribir primero los tests de concurrencia y repetición contra PostgreSQL real.
+- **S1.3.3 Caso de uso `Aplicar`.** En una transacción: bloquea la cuenta del usuario (`SELECT … FOR UPDATE`), **después** verifica la clave, valida saldo, inserta asientos, actualiza `saldo` y `version`, guarda clave, respuesta y eventos en la bandeja. *Hecho cuando:* criterios 2, 3 y 5, más el mismo pedido enviado varias veces **a la vez**: todas las copias reciben la misma respuesta, ninguna un error. *Aviso:* escribir primero los tests de concurrencia y repetición contra PostgreSQL real. Verificar la clave antes del bloqueo hace que dos copias simultáneas choquen con la clave única: el dinero queda bien, pero el reintento recibe un error. Implementación de referencia en [src/](../../src/README.md).
 
 ## H1.4 · Depósitos, retiros y contracargos
 

@@ -23,4 +23,4 @@
 - **Enunciado y datos reales:** apuestas simples, un único saldo y el 99.95% "en vivo" cambiaron decisiones; agendas de México y goles dieron ~480 h/mes y ~520 apuestas/s.
 - **Extensión y enlaces:** páginas medidas en GitHub renderizado; enlaces revisados con un script.
 - **Transcripciones:** completas; solo se tapó el email del usuario (`[email omitido]`).
-- **Pendiente:** tamaño de la base y concurrencia del saldo, con prueba de carga y un test que intente romperla.
+- **Con código ([src/](../src/README.md)):** 600 pedidos repetidos y a la vez: el saldo siempre cuadró, pero verificar la clave antes del bloqueo, como decía el spec de la IA, devolvía error a 46 reintentos; corregido. Pendiente: capacidad, con prueba de carga.

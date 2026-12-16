@@ -16,7 +16,7 @@ Go (última versión estable), PostgreSQL 16 en Docker como reemplazo local de A
 1. **Montos en centavos enteros** (`int64`) junto a su moneda. Nunca `float`. Cuotas con 4 decimales implícitos; el pago se redondea hacia abajo.
 2. **Cada transacción contable suma cero.** Los movimientos solo se insertan: nunca `UPDATE` ni `DELETE` sobre `movimientos`.
 3. **Una operación de dinero = una transacción en una sola partición.** Nunca se escribe en dos bases en la misma operación.
-4. **La clave de idempotencia se guarda en la misma transacción** que el cambio. Repetir un pedido devuelve la respuesta guardada.
+4. **La clave de idempotencia se guarda en la misma transacción** que el cambio. Repetir un pedido devuelve la respuesta guardada. La clave se verifica **después** de bloquear la cuenta del usuario: así dos copias que llegan a la vez no chocan (lo encontró la prueba de [src/](../src/README.md)).
 5. **El saldo de usuario nunca queda negativo**, salvo por correcciones, contracargos y comandos aplicados desde la cola de fallidos (ADR-003, operations.md §3).
 6. **Los eventos salen solo por la bandeja de salida**, insertados en la misma transacción que el cambio. Nunca se publica directo a Kafka desde un caso de uso.
 7. **Solo el módulo `billetera` escribe** saldos y movimientos.
