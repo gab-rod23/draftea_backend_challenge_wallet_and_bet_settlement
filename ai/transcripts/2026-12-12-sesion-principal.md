@@ -10773,3 +10773,115 @@ CI en verde con los nombres nuevos. Compruebo que el enlace a la tabla de equiva
 
 > 🔧 `javascript_tool`
 
+El enlace funciona y la tabla se ve completa. Último paso: exportar esta sesión de nuevo, para que la transcripción incluya el CI y el pase a inglés.
+
+> 🔧 `export_transcript`
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Regenerate transcript and check date range
+
+UTC llega al 16/12, así que corrijo el título para que coincida con las fechas reales.
+
+> 🔧 `Bash` — Regenerate with correct title, verify redaction, copy to repo
+
+> 🔧 `Bash` — Check context of gmail and mojibake hits
+
+Son citas a propósito (ejemplos de errores que ya corregimos), no direcciones ni caracteres rotos. Subo la transcripción.
+
+> 🔧 `Bash` — Commit and push updated transcript
+
+> 🔧 `Edit` — C:\Users\Usuario\.claude\projects\C--Users-Usuario-Claude-Code-Traducci-n-ejercicio-t-cnico\memory\draftea-challenge-status.md
+
+> 🔧 `wrap_up` — El CI corrió en verde sobre el PR del código, con los 4 controles. El código ya está en inglés, los specs tienen la regla de idioma y la tabla de equivalencias,
+
+El código ya está en inglés, el CI pasa en verde sobre tu PR y la transcripción final está subida. Ya podés mezclar el PR del código.
+
+**El CI en el PR:** corrió dos veces, antes y después del pase a inglés, y los 4 controles pasaron las dos: Code quality, Dependencies, Secrets, Tests and coverage. En GitHub los vas a ver en la pestaña **Checks** del PR.
+
+**Código en inglés:** cambié todo lo que es código:
+
+| Antes | Ahora |
+|---|---|
+| `internal/billetera/`, `dominio/`, `migraciones/` | `internal/wallet/`, `domain/`, `migrations/` |
+| `Aplicar`, `Pedido`, `Respuesta`, `Conciliar` | `Apply`, `Request`, `Response`, `Reconcile` |
+| Tablas `cuentas`, `movimientos`, `bandeja_salida`… | `accounts`, `entries`, `outbox`… |
+| Valores `SALDO_INSUFICIENTE`, `APUESTA`, evento `SaldoCambiado` | `INSUFFICIENT_BALANCE`, `BET`, `BalanceChanged` |
+| Comentarios, mensajes de los tests y el workflow | En inglés |
+| `docker compose run --rm pruebas` | `docker compose run --rm tests` |
+
+Las pruebas siguen igual: todas pasan, con 84.3% de cobertura y el linter limpio.
+
+**Documentos:** siguen en español. Para que no queden desalineados con el código, agregué tres cosas:
+- **Regla de idioma** en `specs/reglas-y-salvaguardas.md`: el código va en inglés y los documentos y PR en español. Así un agente que siga los specs no escribe código en español.
+- **Tabla "Nombres en el código"** en `specs/esquema-de-datos.md`: traduce cada tabla, columna, estado y evento de los specs a su nombre en el código. Comprobé que el enlace a esa tabla funciona en GitHub.
+- **Carpetas y módulos en inglés** en los specs y en architecture.md §6 (`domain/`, `wallet/`, `cmd/bets-wallet`…), porque el agente copia esos nombres tal cual. Los nombres de tablas dentro de los documentos de diseño quedan en español, como modelo conceptual.
+
+**Transcripción:** la sesión principal ahora incluye la prueba de código, el CI y el pase a inglés. No quedó ningún email en el zip ni en el Markdown. Las pocas apariciones de "gmail.com" y "Ã" que quedan son citas a propósito de errores ya corregidos.
+
+Opcional, después de mezclar: en **Settings → Branches**, marcá los 4 controles como obligatorios para `main`, como piden las reglas de `specs/`.
+
+## 🧑 Usuario · 2026-12-16 00:41
+
+podes hacer una nueva revisión de que este todo en orden mientras reviso el PR?
+
+## 🤖 Claude · 2026-12-16 00:41
+
+> 🔧 `update_plan` — Reviso enlaces, nombres, extensión y estado de la rama mientras mirás el PR.
+
+> 🔧 `Bash` — List scratchpad to find link-check script
+
+No guardé el script de enlaces de la revisión anterior, así que escribo uno nuevo en el scratchpad.
+
+> 🔧 `Write` — C:\Users\Usuario\AppData\Local\Temp\claude\s\826832020333\scratchpad\enlaces.pl
+
+> 🔧 `Bash` — Run link and anchor checker over repo docs
+
+El script falla con la ruta del repo, que tiene acentos ("Traducción"), no los enlaces. Lo corro con rutas relativas.
+
+> 🔧 `Bash` — Fix path handling and rerun link check
+
+Sin enlaces rotos. Compruebo que el script realmente detecte anclas malas, con un caso falso a propósito.
+
+> 🔧 `Bash` — Verify checker catches bad anchors and files
+
+El script detecta bien lo roto y acepta el ancla con tilde. Paso a buscar nombres viejos del código que hayan quedado en los documentos.
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Search docs for leftover old code names
+
+Quedan dos detalles: la regla de aprobaciones nombra los módulos en español (`billetera`, `liquidacion`, `correcciones`) y hay un comando `make conciliar`. Busco más casos así.
+
+> 🔧 `Bash` — Find Spanish module names in backticks
+
+Algunos son tablas (cubiertas por la tabla de equivalencias) y otros son módulos. Miro cada línea para separarlos.
+
+> 🔧 `Bash` — Show lines mentioning module names
+
+> 🔧 `Bash` — List idempotency key formats in docs
+
+> 🔧 `Bash` — Rename module names and make target in docs
+
+> 🔧 `Edit` — C:\Users\Usuario\Claude Code\Traducción ejercicio técnico\repo\specs\esquema-de-datos.md
+
+Ahora comparo la tabla de controles de las reglas con lo que hace el workflow de verdad.
+
+> 🔧 `Bash` — Show CI rules table and S1.1.4
+
+> 🔧 `Bash` — Remove path filter from CI and update src README
+
+> 🔧 `update_plan`
+
+> 🔧 `Bash` — Recheck links, commit and push review fixes
+
+> 🔧 `browser_batch`
+
+Las extensiones siguen dentro del límite: arquitectura 5.76 de 6, README 0.97, notes 0.98. Falta la corrida del CI con el último commit.
+
+> 🔧 `Bash` — Wait for CI on latest commit and check PR and branches
+
+Todo en verde. La transcripción quedó un poco atrás (no incluye esta revisión), así que la actualizo antes de que mezcles.
+
+> 🔧 `export_transcript`
+
