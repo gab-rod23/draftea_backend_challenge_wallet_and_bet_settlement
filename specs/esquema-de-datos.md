@@ -2,6 +2,8 @@
 
 Detalle de tablas para quien implemente la billetera. Las decisiones y su porqué están en [data-and-events.md](../docs/data-and-events.md).
 
+**Nombres:** este documento describe el modelo en español; en el código y en la base, todo va en inglés (ver [Nombres en el código](#nombres-en-el-código)).
+
 **Montos:** enteros en centavos (`BIGINT`) junto a su moneda; nunca punto flotante. **Cuotas:** enteros con 4 decimales implícitos (2.15 se guarda como 21500). El pago se redondea hacia abajo al centavo.
 
 ## Tablas de cada partición
@@ -110,6 +112,24 @@ Una fila por apuesta corregida: `apuesta_id`, `version_anterior`, `version_nueva
 | `mercados` | `id`, `evento_id`, `estado` (`ABIERTO`, `SUSPENDIDO`, `CERRADO`, `PAGO_EN_PROCESO`, `PAGADO`), `resultado_vigente`, `version_vigente`, `resultado_desde` |
 | `resultados_recibidos` | `id_mensaje` (PK), `mercado_id`, `version`, `recibido_en`: descarta duplicados; se conserva 30 días |
 | `bandeja_salida` | Igual que en las particiones: `ResultadoRecibido`, `MercadoLiquidado` y cambios de mercado salen de acá, con su propio publicador |
+
+## Nombres en el código
+
+El código y la base usan inglés (regla de idioma de [reglas-y-salvaguardas.md](reglas-y-salvaguardas.md#stack)). Los nombres que ya existen en [src/](../src/README.md) son estos; lo que no está acá se traduce literalmente, en `snake_case` para la base y `MAYÚSCULAS` para los valores.
+
+| En los documentos | En el código |
+|---|---|
+| `cuentas`, `movimientos`, `apuestas`, `correcciones` | `accounts`, `entries`, `bets`, `corrections` |
+| `claves_idempotencia` (`clave`, `respuesta`) | `idempotency_keys` (`key`, `response`) |
+| `bandeja_salida` (`tipo_evento`, `clave`, `contenido`) | `outbox` (`type`, `kafka_key`, `payload`) |
+| `asignacion`, `mercados`, `resultados_recibidos`, `totales_casa` | `assignments`, `markets`, `received_results`, `house_totals` |
+| `usuario_id`, `transaccion_id`, `cuenta_id`, `monto`, `saldo`, `moneda`, `referencia`, `creado_en` | `user_id`, `transaction_id`, `account_id`, `amount`, `balance`, `currency`, `reference`, `created_at` |
+| Cuentas: `USUARIO`, `APUESTAS_EN_JUEGO`, `RESULTADO_CASA`, `DEPOSITOS_EN_TRANSITO`, `RETIROS_EN_PROCESO` | `USER`, `BETS_IN_PLAY`, `HOUSE_RESULT`, `DEPOSITS_IN_TRANSIT`, `WITHDRAWALS_IN_PROGRESS` |
+| Apuestas: `PENDIENTE_CONFIRMACION`, `EN_REVISION`, `ACEPTADA`, `RECHAZADA`, `PAGADA`, `PERDIDA`, `DEVUELTA` | `PENDING_CONFIRMATION`, `IN_REVIEW`, `ACCEPTED`, `REJECTED`, `PAID`, `LOST`, `REFUNDED` |
+| Mercados: `ABIERTO`, `SUSPENDIDO`, `CERRADO`, `PAGO_EN_PROCESO`, `PAGADO` | `OPEN`, `SUSPENDED`, `CLOSED`, `SETTLING`, `SETTLED` |
+| Operaciones y rechazos: `DEPOSITO`, `APUESTA`, `SALDO_INSUFICIENTE` | `DEPOSIT`, `BET`, `INSUFFICIENT_BALANCE` |
+| Eventos: `SaldoCambiado`, `ResultadoRecibido`, `MercadoLiquidado` | `BalanceChanged`, `ResultReceived`, `MarketSettled` |
+| Carpetas y casos de uso: `dominio/`, `aplicacion/`, `adaptadores/`, `Aplicar` | `domain/`, `application/`, `adapters/`, `Apply` |
 
 ## Criterios de aceptación
 

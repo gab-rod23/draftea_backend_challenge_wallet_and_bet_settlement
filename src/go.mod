@@ -1,4 +1,4 @@
-module github.com/gab-rod23/draftea-billetera
+module github.com/gab-rod23/draftea-wallet
 
 go 1.25.0
 

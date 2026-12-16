@@ -11,6 +11,8 @@ Se entrega al agente **junto con cada subtarea**. Si una subtarea contradice est
 
 Go (última versión estable), PostgreSQL 16 en Docker como reemplazo local de Aurora, Kafka y Redis en `docker compose`, una carpeta local en lugar de S3. Librerías: `pgx` para PostgreSQL, `go-redis`, un cliente de Kafka elegido en S1.1.3 y `depguard` para las reglas de dependencias. **Cualquier otra dependencia se pide antes de agregarla.**
 
+**Idioma:** el código va en inglés: paquetes, tipos, funciones, tablas, columnas, valores, eventos, comentarios y mensajes de los tests. Los documentos y los PR, en español. Los nombres de tablas y valores de estos specs se traducen con la [tabla de equivalencias](esquema-de-datos.md#nombres-en-el-código).
+
 ## Invariantes del dinero (nunca se rompen)
 
 1. **Montos en centavos enteros** (`int64`) junto a su moneda. Nunca `float`. Cuotas con 4 decimales implícitos; el pago se redondea hacia abajo.
@@ -29,7 +31,7 @@ Go (última versión estable), PostgreSQL 16 en Docker como reemplazo local de A
 
 ## Reglas de trabajo
 
-- **Primero los tests** de las reglas de dinero, como tablas de casos en `dominio/`, sin base de datos.
+- **Primero los tests** de las reglas de dinero, como tablas de casos en `domain/`, sin base de datos.
 - Todo lo que toque dinero lleva además un **test de concurrencia** contra PostgreSQL real (N goroutines sobre el mismo usuario) y un **test de repetición** (el mismo pedido dos veces).
 - Los tests de concurrencia corren con `-race` y sin esperas fijas (`time.Sleep`): se sincronizan con canales o barreras. Un test que "a veces pasa" no prueba nada.
 - Toda llamada a otro sistema (base, Kafka, Redis, proveedor) tiene un tiempo máximo (`context` con timeout). Una llamada sin límite puede frenar un proceso entero.
@@ -56,7 +58,7 @@ Corren en cada PR. Si uno falla, GitHub no deja mezclar.
 | Calidad de código | Formato, errores comunes y reglas de dependencias entre módulos | `golangci-lint` (incluye `gofmt`, `go vet`, `depguard`) |
 | Dependencias | Vulnerabilidades conocidas; ninguna librería fuera de la lista permitida | `govulncheck` + comparación de `go.mod` con la lista |
 | Secretos | Ninguna contraseña ni clave en el código | `gitleaks` |
-| Tests unitarios | Reglas del dinero en `dominio/`, sin base | `go test -race` |
+| Tests unitarios | Reglas del dinero en `domain/`, sin base | `go test -race` |
 | Tests de integración | Concurrencia, repetición y conciliación en cero al final, contra PostgreSQL, Kafka y Redis reales | `go test -race` con `docker compose` |
 | Cobertura | Al menos **80%** de líneas cubiertas, sumando unitarios e integración (sin contar `cmd/` ni código generado) | `go test -coverprofile` |
 | Contratos | Eventos que solo amplían; migraciones que se aplican sobre una base vacía | Control de esquemas (S2.5.2) + migraciones desde cero |

@@ -1,6 +1,8 @@
 # Prueba de código: saldo bajo concurrencia e idempotencia
 
-La porción más fina que prueba la parte más riesgosa del diseño: **mover dinero de un usuario sin perderlo, crearlo ni aplicarlo dos veces**, aunque los pedidos lleguen a la vez, repetidos o se corte la conexión a mitad de camino. Es el caso de uso `Aplicar` de la historia H1.3 ([specs](../specs/epicas/1-el-dinero-es-correcto.md)), con depósitos y apuestas sobre una partición de PostgreSQL.
+La porción más fina que prueba la parte más riesgosa del diseño: **mover dinero de un usuario sin perderlo, crearlo ni aplicarlo dos veces**, aunque los pedidos lleguen a la vez, repetidos o se corte la conexión a mitad de camino. Es el caso de uso `Apply` de la historia H1.3 ([specs](../specs/epicas/1-el-dinero-es-correcto.md)), con depósitos y apuestas sobre una partición de PostgreSQL.
+
+El código está en inglés y los documentos en español; la equivalencia de nombres está en [esquema-de-datos.md](../specs/esquema-de-datos.md#nombres-en-el-código).
 
 ## Qué riesgo elimina
 
@@ -12,7 +14,7 @@ La porción más fina que prueba la parte más riesgosa del diseño: **mover din
 | Caída a mitad de camino | Se corta la conexión justo antes del `COMMIT` | No queda nada; el reintento se aplica una vez |
 | Todo junto | 600 envíos al azar: 4 usuarios, depósitos y apuestas, cada pedido 3 veces a la vez | Saldos exactos, nunca negativos |
 | Que el saldo deje de cuadrar sin que nadie se entere | Conciliación al final de **cada** prueba; además, datos alterados a mano a propósito | Cero diferencias; lo alterado se detecta y se informa |
-| Que alguien edite el historial | `UPDATE` y `DELETE` sobre `movimientos` con el rol de la app | Permiso denegado |
+| Que alguien edite el historial | `UPDATE` y `DELETE` sobre `entries` (movimientos) con el rol de la app | Permiso denegado |
 
 ## Lo que encontró
 
@@ -33,14 +35,17 @@ El spec decía: verificar la clave de idempotencia y después bloquear la cuenta
 Solo hace falta Docker. Go corre dentro de un contenedor.
 
 ```powershell
-docker compose run --rm pruebas
+docker compose run --rm tests
 ```
 
-Corre todas las pruebas con el detector de carreras (`-race`) y muestra la cobertura: 84% en total, 100% en `dominio/`. Para apagar la base al terminar: `docker compose down -v`.
+Corre todas las pruebas con el detector de carreras (`-race`) y muestra la cobertura: 84% en total, 100% en `domain/`. Para apagar la base al terminar: `docker compose down -v`.
+
+En GitHub, el [CI](../.github/workflows/ci.yml) corre lo mismo en cada PR que cambia `src/`, junto con el linter, la lista de dependencias permitidas, la búsqueda de vulnerabilidades y la de secretos.
 
 ## Organización
 
-- `migraciones/001_billetera.sql`: tablas de [esquema-de-datos.md](../specs/esquema-de-datos.md) y el rol de la app, que solo puede insertar movimientos.
-- `internal/billetera/dominio/`: la regla "cada transacción suma cero", sin base de datos.
-- `internal/billetera/billetera.go`: `Aplicar`. Bloquea la cuenta, verifica la clave, valida el saldo y guarda en una sola transacción los movimientos, el saldo nuevo, el evento en la bandeja de salida y la clave con su respuesta.
-- `internal/billetera/conciliacion.go`: verificaciones de H1.5. Solo lee; nunca corrige.
+- `migrations/001_wallet.sql`: tablas de [esquema-de-datos.md](../specs/esquema-de-datos.md) y el rol de la app, que solo puede insertar movimientos.
+- `internal/wallet/domain/`: la regla "cada transacción suma cero", sin base de datos.
+- `internal/wallet/wallet.go`: `Apply`. Bloquea la cuenta, verifica la clave, valida el saldo y guarda en una sola transacción los movimientos, el saldo nuevo, el evento en la bandeja de salida y la clave con su respuesta.
+- `internal/wallet/reconciliation.go`: verificaciones de H1.5. Solo lee; nunca corrige.
+- `allowed-dependencies.txt` y `.golangci.yml`: dependencias permitidas y la regla que impide que `domain/` use la base.

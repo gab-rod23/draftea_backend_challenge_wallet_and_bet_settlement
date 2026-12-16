@@ -1,3 +1,0 @@
-# Dependencias directas aprobadas (specs/reglas-y-salvaguardas.md, "Stack").
-# Cualquier otra se pide antes de agregarla; el CI falla si aparece una que no está acá.
-github.com/jackc/pgx/v5

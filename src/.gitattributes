@@ -1,2 +1,2 @@
-# Go y su formato esperan finales de línea LF, también en Windows.
+# Go and gofmt expect LF line endings, on Windows too.
 * text=auto eol=lf

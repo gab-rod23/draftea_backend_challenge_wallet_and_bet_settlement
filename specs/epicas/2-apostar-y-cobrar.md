@@ -30,7 +30,7 @@
 
 **Subtareas**
 - **S2.2.1 Tabla y estados.** `apuestas` según el esquema, con el índice parcial de abiertas. *Hecho cuando:* la migración se aplica en las 4 particiones.
-- **S2.2.2 `POST /apuestas`.** Mercado, selección, cuota vista, monto y código de la app; clave `apuesta:{usuario}:{código}`; descuento por `Aplicar` (H1.3). *Hecho cuando:* criterios 1 a 4. *Aviso:* el camino de la apuesta no hace llamadas de red fuera de su partición.
+- **S2.2.2 `POST /apuestas`.** Mercado, selección, cuota vista, monto y código de la app; clave `apuesta:{usuario}:{código}`; descuento por `Apply` (H1.3). *Hecho cuando:* criterios 1 a 4. *Aviso:* el camino de la apuesta no hace llamadas de red fuera de su partición.
 
 ## H2.3 · Cambio de cuota
 
@@ -84,7 +84,7 @@
 4. Un tipo de resultado desconocido se rechaza con alerta; nunca se interpreta.
 
 **Subtareas**
-- **S2.6.1 Regla de pago.** En `dominio`, sin base, como tabla de casos. Una sola implementación, usada en H2.7, H2.8 y H3.1. *Hecho cuando:* criterios 3 y 4. *Aviso:* si un tipo de mercado no queda claro con G2 de assumptions.md, detenerse y preguntar.
+- **S2.6.1 Regla de pago.** En `domain`, sin base, como tabla de casos. Una sola implementación, usada en H2.7, H2.8 y H3.1. *Hecho cuando:* criterios 3 y 4. *Aviso:* si un tipo de mercado no queda claro con G2 de assumptions.md, detenerse y preguntar.
 - **S2.6.2 Webhook y descarte.** En una transacción del catálogo: descartar ids vistos y versiones viejas, guardar el resultado vigente, mercado en `PAGO_EN_PROCESO` y `ResultadoRecibido` en la bandeja del catálogo. Si el mercado ya está `PAGADO`, el aviso es de corrección (H3.1). *Hecho cuando:* criterios 1 y 2.
 
 ## H2.7 · Pago de ganadoras y anuladas
