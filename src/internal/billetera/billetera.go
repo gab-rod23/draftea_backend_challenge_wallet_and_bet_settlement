@@ -77,7 +77,8 @@ func (b *Billetera) Aplicar(ctx context.Context, p Pedido) (Respuesta, error) {
 	if err != nil {
 		return Respuesta{}, err
 	}
-	defer tx.Rollback(ctx) // no hace nada si ya se confirmó
+	// Si algo falla, se deshace todo. Después de un COMMIT no hace nada, por eso se ignora su error.
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	// 1. Bloquear la cuenta del usuario: serializa todo lo que toca su saldo.
 	var cuentaID string

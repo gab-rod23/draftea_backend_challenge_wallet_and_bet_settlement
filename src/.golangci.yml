@@ -1,0 +1,17 @@
+version: "2"
+
+linters:
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        # Las reglas del dinero no dependen de la base de datos ni de otra infraestructura.
+        dominio-sin-infraestructura:
+          files:
+            - "**/dominio/*.go"
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: "dominio/ no usa la base: las reglas se prueban sin infraestructura"
+            - pkg: database/sql
+              desc: "dominio/ no usa la base: las reglas se prueban sin infraestructura"
