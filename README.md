@@ -19,6 +19,6 @@ El dinero manda sobre la disponibilidad: ante la duda, se rechaza. Cada usuario 
 
 **Qué dejamos fuera y por qué:** combinadas, *cash out* y bonos (no se piden: [ADR-005](docs/decisions/005-alcance-apuestas-simples-y-bonos-fuera.md)); KYC, antifraude y juego responsable (otros sistemas); conversión de monedas; caída de una región (duplicaría el costo).
 
-**Qué haría después:** prueba de carga a 2 veces el pico y un test de concurrencia del saldo; llevar a Draftea las preguntas ⚠; estudiar la billetera actual.
+**Qué haría después:** prueba de carga a 2 veces el pico; llevar a Draftea las preguntas ⚠; estudiar la billetera actual.
 
 **Preguntas:** 1–4 en [arquitectura §3–5](docs/architecture.md#3-secuencia-colocación-de-una-apuesta), 5–6 en [datos §1–2](docs/data-and-events.md), 7 en [operación §1](docs/operations.md), 8 en arquitectura §6, 9 arriba.
