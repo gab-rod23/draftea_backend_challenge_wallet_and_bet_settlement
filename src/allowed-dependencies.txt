@@ -1,0 +1,3 @@
+# Approved direct dependencies (specs/reglas-y-salvaguardas.md, "Stack").
+# Any other one must be requested before adding it; CI fails if one not listed here appears.
+github.com/jackc/pgx/v5

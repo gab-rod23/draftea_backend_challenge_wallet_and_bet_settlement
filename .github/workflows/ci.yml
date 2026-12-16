@@ -1,14 +1,12 @@
-# Checks obligatorios de specs/reglas-y-salvaguardas.md ("Controles automáticos").
-# Si uno falla, la protección de main no deja mezclar el PR.
+# Required checks from specs/reglas-y-salvaguardas.md ("Controles automáticos").
+# If one fails, main's branch protection blocks the merge.
 name: CI
 
 on:
-  # Solo cuando cambia el código: en main todavía no hay src/ que probar.
+  # On every PR, even docs-only ones: required checks that never run would block the merge.
   pull_request:
-    paths: ["src/**"]
   push:
     branches: [main]
-    paths: ["src/**"]
 
 permissions:
   contents: read
@@ -18,8 +16,8 @@ defaults:
     working-directory: src
 
 jobs:
-  calidad:
-    name: Calidad de código
+  quality:
+    name: Code quality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,18 +26,18 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache-dependency-path: src/go.sum
-      - name: Formato
+      - name: Formatting
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - name: go vet
         run: go vet ./...
-      - name: golangci-lint (incluye depguard)
+      - name: golangci-lint (includes depguard)
         uses: golangci/golangci-lint-action@v8
         with:
           version: latest
           working-directory: src
 
-  dependencias:
-    name: Dependencias
+  dependencies:
+    name: Dependencies
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,42 +46,42 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache-dependency-path: src/go.sum
-      - name: Solo librerías de la lista permitida
+      - name: Only libraries from the allowed list
         run: |
-          go mod edit -json | jq -r '.Require[] | select(.Indirect != true) | .Path' | sort > /tmp/usadas
-          grep -v '^#' dependencias-permitidas.txt | sed '/^$/d' | sort > /tmp/permitidas
-          if comm -23 /tmp/usadas /tmp/permitidas | grep .; then
-            echo "Dependencias no aprobadas (pedirlas antes de agregarlas):"; exit 1
+          go mod edit -json | jq -r '.Require[] | select(.Indirect != true) | .Path' | sort > /tmp/used
+          grep -v '^#' allowed-dependencies.txt | sed '/^$/d' | sort > /tmp/allowed
+          if comm -23 /tmp/used /tmp/allowed | grep .; then
+            echo "Dependencies not approved (request them before adding them):"; exit 1
           fi
-      - name: Vulnerabilidades conocidas
+      - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
-  secretos:
-    name: Secretos
+  secrets:
+    name: Secrets
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: .
     steps:
       - uses: actions/checkout@v4
-      - name: gitleaks sobre el código
+      - name: gitleaks over the code
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo/src /repo/.github --no-banner --redact
 
-  pruebas:
-    name: Tests y cobertura
+  tests:
+    name: Tests and coverage
     runs-on: ubuntu-latest
     services:
       db:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: solo-local   # base descartable del CI
-          POSTGRES_DB: billetera
+          POSTGRES_PASSWORD: local-only   # throwaway CI database
+          POSTGRES_DB: wallet
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postgres -d billetera"
+          --health-cmd "pg_isready -U postgres -d wallet"
           --health-interval 2s --health-timeout 3s --health-retries 30
     env:
-      DATABASE_URL: postgres://postgres:solo-local@localhost:5432/billetera?sslmode=disable
+      DATABASE_URL: postgres://postgres:local-only@localhost:5432/wallet?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -91,10 +89,10 @@ jobs:
           go-version: "1.26"
           check-latest: true
           cache-dependency-path: src/go.sum
-      - name: Tests con detector de carreras (incluye migraciones sobre una base vacía)
-        run: go test -race -count=1 -coverprofile=cobertura.out ./...
-      - name: Cobertura mínima 80%
+      - name: Tests with the race detector (includes migrations on an empty database)
+        run: go test -race -count=1 -coverprofile=coverage.out ./...
+      - name: Minimum coverage 80%
         run: |
-          total=$(go tool cover -func=cobertura.out | awk '/^total:/ {sub("%","",$3); print $3}')
-          echo "Cobertura total: ${total}%"
-          awk -v t="$total" 'BEGIN { exit (t >= 80 ? 0 : 1) }' || { echo "Menos del 80%"; exit 1; }
+          total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%","",$3); print $3}')
+          echo "Total coverage: ${total}%"
+          awk -v t="$total" 'BEGIN { exit (t >= 80 ? 0 : 1) }' || { echo "Below 80%"; exit 1; }

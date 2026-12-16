@@ -171,43 +171,43 @@ Un repositorio de Go con tres ejecutables; cada responsabilidad es un módulo co
 
 ```text
 cmd/
-  apuestas-billetera/      # App 1: arma y arranca los módulos apuestas y billetera
-  liquidacion/             # App 2: resultados y liquidación
-  cuotas-eventos/          # App 3: cuotas, publicador de eventos, archivo
+  bets-wallet/             # App 1: arma y arranca los módulos bets y wallet
+  settlement/              # App 2: resultados y liquidación
+  odds-events/             # App 3: cuotas, publicador de eventos, archivo
 internal/
-  apuestas/                # colocación, estados de la apuesta, confirmación, revisión en vivo
-  billetera/               # movimientos, saldos, idempotencia, depósitos, retiros, comandos de pago
-  resultados/              # entrada de resultados, duplicados y versiones
-  liquidacion/             # orquestador, lotes, locks con vencimiento, job de recuperación
-  correcciones/            # flujo de corrección: apuestas que cambian de resultado y sus comandos
-  cuotas/                  # ingreso de cuotas y copia en memoria
-  eventos/                 # bandeja de salida → Kafka, Redis, archivo en S3
-  particiones/             # tabla de asignación y conexión a la partición de cada usuario
-  plataforma/              # piezas compartidas: Kafka, PostgreSQL, logs, métricas
+  bets/                    # colocación, estados de la apuesta, confirmación, revisión en vivo
+  wallet/                  # movimientos, saldos, idempotencia, depósitos, retiros, comandos de pago
+  results/                 # entrada de resultados, duplicados y versiones
+  settlement/              # orquestador, lotes, locks con vencimiento, job de recuperación
+  corrections/             # flujo de corrección: apuestas que cambian de resultado y sus comandos
+  odds/                    # ingreso de cuotas y copia en memoria
+  events/                  # bandeja de salida → Kafka, Redis, archivo en S3
+  partitions/              # tabla de asignación y conexión a la partición de cada usuario
+  platform/                # piezas compartidas: Kafka, PostgreSQL, logs, métricas
 ```
 
 Cada módulo se divide en tres capas:
 
 | Capa | Contiene | Puede usar |
 |---|---|---|
-| `dominio/` | Reglas puras: cálculo del pago, transiciones de estado, validación de montos | Nada externo; se prueba sin base de datos |
-| `aplicacion/` | Casos de uso: "colocar apuesta", "aplicar comando de pago" | `dominio` y las interfaces (puertos) que declara |
-| `adaptadores/` | HTTP, PostgreSQL, Kafka, Redis | `aplicacion`; implementan los puertos |
+| `domain/` | Reglas puras: cálculo del pago, transiciones de estado, validación de montos | Nada externo; se prueba sin base de datos |
+| `application/` | Casos de uso: "colocar apuesta", "aplicar comando de pago" | `domain` y las interfaces (puertos) que declara |
+| `adapters/` | HTTP, PostgreSQL, Kafka, Redis | `application`; implementan los puertos |
 
-**Reglas verificadas en cada compilación** (linter de dependencias): un módulo solo importa la interfaz pública de otro, `dominio` no importa infraestructura y solo `billetera` escribe saldos y movimientos.
+**Reglas verificadas en cada compilación** (linter de dependencias): un módulo solo importa la interfaz pública de otro, `domain` no importa infraestructura y solo `wallet` escribe saldos y movimientos.
 
-**Por qué esta estructura:** lo más riesgoso son las reglas de dinero; en `dominio`, sin base ni red, se prueban a fondo y rápido. Y como los módulos ya tienen fronteras, separar uno es mover un `cmd/` (ADR-008).
+**Por qué esta estructura:** lo más riesgoso son las reglas de dinero; en `domain`, sin base ni red, se prueban a fondo y rápido. Y como los módulos ya tienen fronteras, separar uno es mover un `cmd/` (ADR-008).
 
 ### Patrones usados
 
 - **Puertos y adaptadores (hexagonal):** probar reglas sin infraestructura.
-- **Partida doble** y **saldo de la casa calculado** (`billetera`): cada peso sale de una cuenta y entra en otra, sin una fila compartida que se actualice en cada apuesta.
-- **Particionado con tabla de asignación** (`particiones`): repartir usuarios y poder mudarlos (ADR-001).
+- **Partida doble** y **saldo de la casa calculado** (`wallet`): cada peso sale de una cuenta y entra en otra, sin una fila compartida que se actualice en cada apuesta.
+- **Particionado con tabla de asignación** (`partitions`): repartir usuarios y poder mudarlos (ADR-001).
 - **Bandeja de salida** (*outbox*): movimiento y evento se guardan juntos o ninguno.
-- **Consumidor idempotente** (`billetera`): cada comando se aplica una vez (ADR-004).
-- **Máquina de estados** (`apuestas`, `liquidacion`): solo transiciones válidas.
-- **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`liquidacion`): varias instancias sin pisarse.
-- **Procesamiento por tandas** (`billetera`): cerrar perdedoras con una suma por tanda.
+- **Consumidor idempotente** (`wallet`): cada comando se aplica una vez (ADR-004).
+- **Máquina de estados** (`bets`, `settlement`): solo transiciones válidas.
+- **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`settlement`): varias instancias sin pisarse.
+- **Procesamiento por tandas** (`wallet`): cerrar perdedoras con una suma por tanda.
 - **Reintentos con espera creciente** y **cola de mensajes fallidos (DLQ)**: superar fallas pasajeras; un pago que siempre falla va a revisión sin frenar a los demás.
 - **Ampliar y después contraer:** cambiar esquemas sin romper a nadie.
 - **Modelo de lectura separado** (Redis): mostrar saldo sin cargar las particiones (G5).
