@@ -1,0 +1,100 @@
+# Checks obligatorios de specs/reglas-y-salvaguardas.md ("Controles automáticos").
+# Si uno falla, la protección de main no deja mezclar el PR.
+name: CI
+
+on:
+  # Solo cuando cambia el código: en main todavía no hay src/ que probar.
+  pull_request:
+    paths: ["src/**"]
+  push:
+    branches: [main]
+    paths: ["src/**"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: src
+
+jobs:
+  calidad:
+    name: Calidad de código
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          check-latest: true
+          cache-dependency-path: src/go.sum
+      - name: Formato
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: go vet
+        run: go vet ./...
+      - name: golangci-lint (incluye depguard)
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+          working-directory: src
+
+  dependencias:
+    name: Dependencias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          check-latest: true
+          cache-dependency-path: src/go.sum
+      - name: Solo librerías de la lista permitida
+        run: |
+          go mod edit -json | jq -r '.Require[] | select(.Indirect != true) | .Path' | sort > /tmp/usadas
+          grep -v '^#' dependencias-permitidas.txt | sed '/^$/d' | sort > /tmp/permitidas
+          if comm -23 /tmp/usadas /tmp/permitidas | grep .; then
+            echo "Dependencias no aprobadas (pedirlas antes de agregarlas):"; exit 1
+          fi
+      - name: Vulnerabilidades conocidas
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  secretos:
+    name: Secretos
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - name: gitleaks sobre el código
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo/src /repo/.github --no-banner --redact
+
+  pruebas:
+    name: Tests y cobertura
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: solo-local   # base descartable del CI
+          POSTGRES_DB: billetera
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d billetera"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:solo-local@localhost:5432/billetera?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          check-latest: true
+          cache-dependency-path: src/go.sum
+      - name: Tests con detector de carreras (incluye migraciones sobre una base vacía)
+        run: go test -race -count=1 -coverprofile=cobertura.out ./...
+      - name: Cobertura mínima 80%
+        run: |
+          total=$(go tool cover -func=cobertura.out | awk '/^total:/ {sub("%","",$3); print $3}')
+          echo "Cobertura total: ${total}%"
+          awk -v t="$total" 'BEGIN { exit (t >= 80 ? 0 : 1) }' || { echo "Menos del 80%"; exit 1; }
