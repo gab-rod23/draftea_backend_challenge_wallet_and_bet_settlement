@@ -21,7 +21,7 @@ Go (última versión estable), PostgreSQL 16 en Docker como reemplazo local de A
 4. **La clave de idempotencia se guarda en la misma transacción** que el cambio. Repetir un pedido devuelve la respuesta guardada. La clave se verifica **después** de bloquear la cuenta del usuario: así dos copias que llegan a la vez no chocan (lo encontró la prueba de [src/](../src/README.md)).
 5. **El saldo de usuario nunca queda negativo**, salvo por correcciones, contracargos y comandos aplicados desde la cola de fallidos (ADR-003, operations.md §3).
 6. **Los eventos salen solo por la bandeja de salida**, insertados en la misma transacción que el cambio. Nunca se publica directo a Kafka desde un caso de uso.
-7. **Solo el módulo `billetera` escribe** saldos y movimientos.
+7. **Solo el módulo `wallet` escribe** saldos y movimientos.
 8. **Ninguna fila compartida se actualiza en cada apuesta** (por ejemplo, el saldo de una cuenta de la casa).
 
 ## Definiciones
@@ -65,7 +65,7 @@ Corren en cada PR. Si uno falla, GitHub no deja mezclar.
 
 **Protección de la rama principal (`main`)**, sin excepciones, ni siquiera para administradores:
 - Nadie hace push directo: todo cambio entra por un PR desde otra rama.
-- Para mezclar hacen falta todos los checks en verde y aprobaciones de **miembros del equipo distintos del autor**: una en general, dos en `billetera`, `liquidacion`, `correcciones` y migraciones. Los responsables de cada módulo se definen en `CODEOWNERS`.
+- Para mezclar hacen falta todos los checks en verde y aprobaciones de **miembros del equipo distintos del autor**: una en general, dos en `wallet`, `settlement`, `corrections` y migraciones. Los responsables de cada módulo se definen en `CODEOWNERS`.
 - Un commit nuevo en el PR anula las aprobaciones anteriores.
 - La rama tiene que estar al día con `main` antes de mezclar.
 - No se permite reescribir la historia (`push --force`) ni borrar `main`.
@@ -77,4 +77,4 @@ La cobertura es un piso, no la meta: lo que hay que probar lo dicen los criterio
 - **Subtarea:** todos los checks de CI en verde y su "hecho cuando" cubierto por tests.
 - **Historia:** cada criterio de aceptación cubierto por un test con su número en el nombre, y la conciliación ([H1.5](epicas/1-el-dinero-es-correcto.md), completa desde [H3.4](epicas/3-completo.md)) da cero después de los tests de integración.
 - **Épica:** su condición de salida, con las épicas anteriores todavía en verde.
-- **Revisión humana obligatoria** antes de mezclar cambios en `billetera`, `liquidacion`, `correcciones` o migraciones.
+- **Revisión humana obligatoria** antes de mezclar cambios en `wallet`, `settlement`, `corrections` o migraciones.

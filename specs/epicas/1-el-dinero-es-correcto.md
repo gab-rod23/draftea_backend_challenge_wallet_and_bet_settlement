@@ -76,4 +76,4 @@
 2. Un asiento suelto o un `saldo` modificado a mano se detecta, y el reporte dice cuál y dónde.
 
 **Subtareas**
-- **S1.5.1 Verificaciones 1 y 2.** "Cada transacción suma cero" y "para cada cuenta, la suma de sus movimientos es igual a `saldo`"; `make conciliar`; los tests de integración la llaman al terminar. *Hecho cuando:* criterios 1 y 2. *Aviso:* el job solo lee; nunca corrige diferencias.
+- **S1.5.1 Verificaciones 1 y 2.** "Cada transacción suma cero" y "para cada cuenta, la suma de sus movimientos es igual a `saldo`"; `make reconcile`; los tests de integración la llaman al terminar. *Hecho cuando:* criterios 1 y 2. *Aviso:* el job solo lee; nunca corrige diferencias.

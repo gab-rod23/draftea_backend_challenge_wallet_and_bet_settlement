@@ -201,13 +201,13 @@ Cada módulo se divide en tres capas:
 ### Patrones usados
 
 - **Puertos y adaptadores (hexagonal):** probar reglas sin infraestructura.
-- **Partida doble** y **saldo de la casa calculado** (`billetera`): cada peso sale de una cuenta y entra en otra, sin una fila compartida que se actualice en cada apuesta.
-- **Particionado con tabla de asignación** (`particiones`): repartir usuarios y poder mudarlos (ADR-001).
+- **Partida doble** y **saldo de la casa calculado** (`wallet`): cada peso sale de una cuenta y entra en otra, sin una fila compartida que se actualice en cada apuesta.
+- **Particionado con tabla de asignación** (`partitions`): repartir usuarios y poder mudarlos (ADR-001).
 - **Bandeja de salida** (*outbox*): movimiento y evento se guardan juntos o ninguno.
-- **Consumidor idempotente** (`billetera`): cada comando se aplica una vez (ADR-004).
-- **Máquina de estados** (`apuestas`, `liquidacion`): solo transiciones válidas.
-- **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`liquidacion`): varias instancias sin pisarse.
-- **Procesamiento por tandas** (`billetera`): cerrar perdedoras con una suma por tanda.
+- **Consumidor idempotente** (`wallet`): cada comando se aplica una vez (ADR-004).
+- **Máquina de estados** (`bets`, `settlement`): solo transiciones válidas.
+- **Cola de trabajo con `SKIP LOCKED` y vencimiento** (`settlement`): varias instancias sin pisarse.
+- **Procesamiento por tandas** (`wallet`): cerrar perdedoras con una suma por tanda.
 - **Reintentos con espera creciente** y **cola de mensajes fallidos (DLQ)**: superar fallas pasajeras; un pago que siempre falla va a revisión sin frenar a los demás.
 - **Ampliar y después contraer:** cambiar esquemas sin romper a nadie.
 - **Modelo de lectura separado** (Redis): mostrar saldo sin cargar las particiones (G5).

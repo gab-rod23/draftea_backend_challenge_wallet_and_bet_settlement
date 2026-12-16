@@ -3,12 +3,10 @@
 name: CI
 
 on:
-  # Only when the code or the workflow changes.
+  # On every PR, even docs-only ones: required checks that never run would block the merge.
   pull_request:
-    paths: ["src/**", ".github/workflows/**"]
   push:
     branches: [main]
-    paths: ["src/**", ".github/workflows/**"]
 
 permissions:
   contents: read

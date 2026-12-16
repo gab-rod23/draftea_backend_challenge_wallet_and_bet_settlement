@@ -40,7 +40,7 @@ docker compose run --rm tests
 
 Corre todas las pruebas con el detector de carreras (`-race`) y muestra la cobertura: 84% en total, 100% en `domain/`. Para apagar la base al terminar: `docker compose down -v`.
 
-En GitHub, el [CI](../.github/workflows/ci.yml) corre lo mismo en cada PR que cambia `src/`, junto con el linter, la lista de dependencias permitidas, la búsqueda de vulnerabilidades y la de secretos.
+En GitHub, el [CI](../.github/workflows/ci.yml) corre lo mismo en cada PR, junto con el linter, la lista de dependencias permitidas, la búsqueda de vulnerabilidades y la de secretos.
 
 ## Organización
 

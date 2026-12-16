@@ -129,6 +129,8 @@ El código y la base usan inglés (regla de idioma de [reglas-y-salvaguardas.md]
 | Mercados: `ABIERTO`, `SUSPENDIDO`, `CERRADO`, `PAGO_EN_PROCESO`, `PAGADO` | `OPEN`, `SUSPENDED`, `CLOSED`, `SETTLING`, `SETTLED` |
 | Operaciones y rechazos: `DEPOSITO`, `APUESTA`, `SALDO_INSUFICIENTE` | `DEPOSIT`, `BET`, `INSUFFICIENT_BALANCE` |
 | Eventos: `SaldoCambiado`, `ResultadoRecibido`, `MercadoLiquidado` | `BalanceChanged`, `ResultReceived`, `MarketSettled` |
+| Tópicos de Kafka: `billetera`, `apuestas`, `mercados` | `wallet`, `bets`, `markets` |
+| Claves de idempotencia: `apuesta:…`, `deposito:…`, `liquidacion:…`, `correccion:…` | `bet:…`, `deposit:…`, `settlement:…`, `correction:…` |
 | Carpetas y casos de uso: `dominio/`, `aplicacion/`, `adaptadores/`, `Aplicar` | `domain/`, `application/`, `adapters/`, `Apply` |
 
 ## Criterios de aceptación
